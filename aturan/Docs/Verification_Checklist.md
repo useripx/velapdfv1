@@ -33,3 +33,14 @@
 - [x] Rilis **`v1.5.0` (`versionCode = 5`)** disetujui langsung oleh Yogi Ario (`@useripx`): `develop` & `main` bersih (tanpa `aturan/`) + tag `v1.5.0` di-push ke `origin` bersama artefak APK [`VelaPDF-v1.5.0-debug.apk`](../../release/VelaPDF-v1.5.0-debug.apk).
 
 > *Checklist diperbarui oleh `AGT-PRD-DEV-001` (Carl) berdasarkan verifikasi rilis `v1.5.0` pada tanggal `2026-11-12`.*
+
+
+---
+
+## Checklist Verifikasi Tahap 04 (`12/11/2026`)
+- [x] Unit test `./gradlew testDebugUnitTest` pasca perubahan terakhir lulus **26 / 26 PASS** (`0` fail, `0` err, `0` skip).
+- [x] Static analysis `./gradlew lintDebug` (`lint-results-debug.sarif`) lulus **0 errors, 0 warnings**.
+- [x] Build debug `./gradlew assembleDebug` sukses (`BUILD SUCCESSFUL`).
+- [x] UI Dark Mode + `font_scale 1.25x` + tombol `History` di `ImageToPdfScreen`, `MergePdfScreen`, dan `PdfToImageScreen` terverifikasi di emulator `Tes_untuk_Real_Phone` (5 PNG di `aturan/Docs/Evidence/SS/valid/tahap4/`).
+- [x] Laporan Bab IV (`laporan_bab4_hasil_pengujian.md`), kuesioner SUS siap sebar, panduan `gh` CLI Release APK, `tahap4.md`, dan `Panduan_Belajar_Dosen.md` lengkap tersinkron.
+- [ ] Sisa 5 poin UAT manual di HP **Infinix Note 30** (`L51, L52, L53, L62, L71` pada `Checklist_Uji_HP_Infinix_Note30.md`) & perintah `buatkan rilis` menuju **`v1.6.0`**.

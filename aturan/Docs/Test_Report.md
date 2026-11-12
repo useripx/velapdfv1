@@ -149,4 +149,28 @@ Setelah penerapan perbaikan kontras UI (`[OBS-UI-001]`), narasi adaptif dokumen 
 | 3 | [`03_pdf_to_image_large_font_scrolled.png`](Evidence/SS/valid/fix/03_pdf_to_image_large_font_scrolled.png) | Mode gelap + skala font `1.25x` tetap menampilkan baris Save As utuh dan kontainer isi dapat digulir mulus. | **VERIFIED** |
 
 ### 5.4 Status Uji Perangkat Fisik (`Infinix Note 30`)
-Uji manual di HP fisik **Infinix Note 30** telah dijalankan oleh peneliti (`@useripx`) hingga konfirmasi *"oke sudah work"* untuk rilis **`v1.5.0`**. Karena kabel USB ADB HP fisik belum disambungkan ke komputer pengembangan, metrik benchmark terotomatisasi ARM64 (`TestbedPipelineBenchmarkTest`) vs Emulator x86_64 beserta penyelesaian sisa 5 poin opsional pada [`Checklist_Uji_HP_Infinix_Note30.md`](Checklist_Uji_HP_Infinix_Note30.md) dijadwalkan pada **Tahap 04**.
+Uji manual di HP fisik **Infinix Note 30** telah dijalankan oleh peneliti (`@useripx`) hingga konfirmasi *"oke sudah work"* untuk rilis **`v1.5.0`**. Karena kabel USB ADB HP fisik tidak disambungkan ke komputer pengembangan pada Tahap 03 maupun Tahap 04, metrik benchmark terotomatisasi ARM64 fisik (`TestbedPipelineBenchmarkTest`) vs Emulator x86_64 tetap dicatat sebagai opsional yang belum dijalankan, dan sisa 5 poin pada [`Checklist_Uji_HP_Infinix_Note30.md`](Checklist_Uji_HP_Infinix_Note30.md) (`L51, L52, L53, L62, L71`) tetap menunggu konfirmasi UAT final Anda sebelum rilis penutup `v1.6.0`.
+
+---
+
+## 6. Pengujian & Audit Tahap 04 (Sinkronisasi `History` & Finalisasi Bab IV)
+
+### 6.1 Quality Gates Build (`feature/04_finalisasi_bab4_dan_audit_akhir`)
+- **Automated Unit Tests (`./gradlew testDebugUnitTest` pasca perubahan terakhir):** **26 / 26 PASS** (`0 failed`, `0 errors`, `0 skipped` — `SpoPatternAndRuleEngineTest` 10, `NlpLexiconAndPreprocessorTest` 3, `TextExtractionCleanerAndPdfExtractorTest` 5, `FactBasedSummarizerTest` 4, `HistorySearchAndBatchDeleteTest` 3, `ExampleUnitTest` 1).
+- **Static Analysis (`./gradlew lintDebug` via `lint-results-debug.sarif`):** **0 errors, 0 warnings**.
+- **Debug Assembly (`./gradlew assembleDebug`):** `BUILD SUCCESSFUL` (`2m 51s`).
+
+### 6.2 Ringkasan Evaluasi Bab IV & *Black-Box Testing*
+- **Evaluasi Kuantitatif 17 Dokumen (64 Halaman):** Rata-rata total waktu pemrosesan turun **`92,58%`** dari `20.085,41 ms` (Tahap 02) menjadi **`1.490,18 ms`** (Tahap 03) atau **percepatan `13,48×`**, dengan penghematan `Total PSS` **`-24,16%`** (`328,47 MB` → `249,12 MB`) dan `Native Heap` **`-70,97%`** (`129,04 MB` → `37,46 MB`). Detail lengkap tersedia di [`laporan_bab4_hasil_pengujian.md`](../alatuji/06_pemetaan_tugas_akademik/laporan_bab4_hasil_pengujian.md).
+- **Black-Box Testing (`Formula (2.1)`):** `TC-01` s.d. `TC-09` dinyatakan **VALID**, menghasilkan $P_{valid} = (9/9) \times 100\% = 100{,}0\%$.
+- **Usability (SUS):** Kuesioner SUS 10 butir (`Formula (2.2)–(2.5)`) disiapkan dalam format **siap sebar** dan dipisahkan secara tegas dari simulasi *Toy Walkthrough* ($\overline{\text{SUS}} = 78{,}50$) pada `pemetaan_ke_tugas_4.md`.
+
+### 6.3 Bukti Visual Emulator (`Dark Mode` + `font_scale = 1.25x` + Navigasi `History`)
+| No | Berkas Bukti | Skenario yang Diverifikasi | Status |
+| :-: | :--- | :--- | :---: |
+| 1 | [`01_image_to_pdf_dark_125.png`](Evidence/SS/valid/tahap4/01_image_to_pdf_dark_125.png) | `ImageToPdfScreen` pada *Dark Mode* + skala font `1.25x` tampil rapi tanpa teks terpotong, ikon `History` aktif di `TopAppBar`. | **VERIFIED** |
+| 2 | [`02_history_from_tool_screen.png`](Evidence/SS/valid/tahap4/02_history_from_tool_screen.png) | Ketukan ikon `History` dari layar utilitas PDF berhasil menavigasi langsung ke `HistoryScreen` lengkap dengan tombol `"Kembali ke Beranda"`. | **VERIFIED** |
+| 3 | [`03_merge_pdf_dark_125.png`](Evidence/SS/valid/tahap4/03_merge_pdf_dark_125.png) | `MergePdfScreen` pada *Dark Mode* + skala font `1.25x` tampil bersih, ikon `History` aktif membuka `HistoryScreen`. | **VERIFIED** |
+| 4 | [`04_ask_vela_dark_125.png`](Evidence/SS/valid/tahap4/04_ask_vela_dark_125.png) | `ASK Vela` pada *Dark Mode* + skala font `1.25x` dalam *Airplane Mode ON* menampilkan riwayat `SK-01` (`17 fakta SPO`) dan kontrol pencarian/hapus massal. | **VERIFIED** |
+| 5 | [`05_pdf_to_image_dark_125.png`](Evidence/SS/valid/tahap4/05_pdf_to_image_dark_125.png) | `PdfToImageScreen` pada *Dark Mode* + skala font `1.25x`, ikon `History` aktif membuka `HistoryScreen`. | **VERIFIED** |
+

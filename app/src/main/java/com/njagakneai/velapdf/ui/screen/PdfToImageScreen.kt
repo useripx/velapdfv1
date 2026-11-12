@@ -51,6 +51,7 @@ import java.util.*
 fun PdfToImageScreen(
     onNavigateBack: () -> Unit,
     onConvertSuccess: ((String) -> Unit)? = null,
+    onNavigateToHistory: () -> Unit = {},
     viewModel: PdfToImageViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -170,7 +171,7 @@ fun PdfToImageScreen(
                         }
                     },
                     actions = {
-                        IconButton(onClick = { /* TODO History */ }) {
+                        IconButton(onClick = onNavigateToHistory) {
                             Icon(
                                 imageVector = Icons.Default.History,
                                 contentDescription = "History",

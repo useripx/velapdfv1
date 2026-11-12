@@ -69,6 +69,7 @@ fun ImageToPdfScreen(
     onNavigateToEdit: ((Uri) -> Unit)? = null,
     onNavigateToSummary: () -> Unit = {},
     onNavigateToOcrPreview: () -> Unit = {},
+    onNavigateToHistory: () -> Unit = {},
     updatedImage: Pair<Uri, Uri>? = null,
     viewModel: ImageToPdfViewModel = hiltViewModel(),
     analysisViewModel: DocumentAnalysisViewModel = hiltViewModel()
@@ -240,7 +241,7 @@ fun ImageToPdfScreen(
                         }
                     },
                     actions = {
-                        IconButton(onClick = { /* TODO History */ }) {
+                        IconButton(onClick = onNavigateToHistory) {
                             Icon(
                                 imageVector = Icons.Default.History,
                                 contentDescription = "History",
@@ -268,6 +269,7 @@ fun ImageToPdfScreen(
                         modifier = Modifier
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                             .navigationBarsPadding()
+                            .imePadding()
                     ) {
                         // Progress bar visible during conversion
                         if (isConverting) {
