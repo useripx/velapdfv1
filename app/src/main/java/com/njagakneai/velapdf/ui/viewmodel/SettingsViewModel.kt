@@ -1,10 +1,12 @@
 package com.njagakneai.velapdf.ui.viewmodel
 
 import android.content.Context
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.njagakneai.velapdf.data.database.HistoryDao
 import com.njagakneai.velapdf.data.preferences.PreferencesManager
+import com.njagakneai.velapdf.domain.changelog.AppChangelogProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,6 +40,31 @@ class SettingsViewModel @Inject constructor(
 
     val customPageHeight: StateFlow<Int> = preferencesManager.customPageHeight
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 297)
+
+    val lastSeenVersionCode: StateFlow<Int> = preferencesManager.lastSeenVersionCode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Int.MAX_VALUE)
+
+    val currentVersionCode: Int by lazy {
+        runCatching {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            PackageInfoCompat.getLongVersionCode(info).toInt()
+        }.getOrDefault(1)
+    }
+
+    val currentVersionName: String by lazy {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
+        }.getOrDefault("1.0.0")
+    }
+
+    fun shouldShowWhatsNew(seenVersionCode: Int): Boolean =
+        AppChangelogProvider.shouldShowWhatsNew(seenVersionCode, currentVersionCode)
+
+    fun markWhatsNewSeen() {
+        viewModelScope.launch {
+            preferencesManager.setLastSeenVersionCode(currentVersionCode)
+        }
+    }
 
     fun setAppTheme(theme: String) {
         viewModelScope.launch {

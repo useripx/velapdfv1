@@ -1,5 +1,6 @@
 package com.njagakneai.velapdf.ui.screen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -15,6 +16,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.google.firebase.auth.FirebaseAuth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.njagakneai.velapdf.ui.components.WhatsNewDialog
 import com.njagakneai.velapdf.ui.viewmodel.SettingsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,6 +35,7 @@ fun SettingsScreen(
     var expandedTheme by remember { mutableStateOf(false) }
     var expandedQuality by remember { mutableStateOf(false) }
     var expandedPageSize by remember { mutableStateOf(false) }
+    var showWhatsNewDialog by remember { mutableStateOf(false) }
     var showWipeConfirmDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -320,6 +323,35 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showWhatsNewDialog = true }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(imageVector = Icons.Default.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column {
+                            Text(text = "Apa yang Baru (What's New)", style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                text = "Versi ${viewModel.currentVersionName} • Lihat fitur baru & changelog",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = "Buka What's New",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             item { HorizontalDivider() }
 
             // Manajemen Data
@@ -375,6 +407,14 @@ fun SettingsScreen(
                     Text("Batal")
                 }
             }
+        )
+    }
+
+    if (showWhatsNewDialog) {
+        WhatsNewDialog(
+            currentVersionCode = viewModel.currentVersionCode,
+            showFullHistory = true,
+            onDismiss = { showWhatsNewDialog = false }
         )
     }
 }

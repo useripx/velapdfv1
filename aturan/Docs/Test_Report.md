@@ -192,3 +192,14 @@ Uji manual di HP fisik **Infinix Note 30** telah dijalankan oleh peneliti (`@use
 | :-: | :--- | :--- | :---: |
 | 1 | [`01_summary_auto_archive_sk01.png`](Evidence/SS/valid/tahap5/01_summary_auto_archive_sk01.png) | Analisis luring `SK-01_Surat_Keputusan_Rektor.pdf` otomatis mengarsipkan berkas ke `/sdcard/Documents/VelaPDF/Administrasi_Sekolah/SK-01_Surat_Keputusan_Rektor.pdf` (`5.136 bytes`) dan menampilkan badge `Arsip Luring` di `DocumentSummaryScreen`. | **VERIFIED** |
 | 2 | [`02_ask_vela_content_search_fts.png`](Evidence/SS/valid/tahap5/02_ask_vela_content_search_fts.png) | Kueri `"kalender"` pada `AskVelaScreen` menemukan `SK-01` via Room `@Fts4` (`Cocok pada isi dokumen` + cuplikan teks + label `Arsip: Administrasi_Sekolah`). | **VERIFIED** |
+
+
+---
+
+## 8. Pengujian Tahap 06 (Pop-up *What's New* 1× & Menu *Changelog* di Pengaturan — `02/12/2026`)
+- **Automated Unit Tests (`./gradlew testDebugUnitTest`):** **33 / 33 PASS** (`0 failed`, `0 errors`, `0 skipped`), termasuk 2 unit test baru pada `AppChangelogProviderTest`:
+  - Memastikan `shouldShowWhatsNew` bernilai `true` saat `lastSeenVersionCode < currentVersionCode` dan `false` setelah ditandai selesai (`lastSeen == current`).
+  - Memastikan entri terbaru memuat sorotan *Pengarsipan Otomatis* dan *FTS4*.
+- **Static Analysis (`./gradlew lintDebug`):** **0 errors, 0 warnings**.
+- **Debug Assembly (`./gradlew assembleDebug`):** `BUILD SUCCESSFUL`.
+- **Catatan Uji Emulator:** Booting AVD `Tes_untuk_Real_Phone` gagal karena ruang disk `C:` penuh (`Your device does not have enough disk space to run avd`), sehingga verifikasi visual langsung disarankan pada perangkat fisik saat rilis `v1.8.0`.

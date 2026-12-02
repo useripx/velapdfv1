@@ -58,6 +58,8 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.njagakneai.velapdf.R
 import com.njagakneai.velapdf.ui.components.StoragePermissionDialog
+import com.njagakneai.velapdf.ui.components.WhatsNewDialog
+import com.njagakneai.velapdf.ui.viewmodel.SettingsViewModel
 import com.njagakneai.velapdf.utils.PermissionHelper
 import kotlinx.coroutines.launch
 
@@ -74,7 +76,8 @@ fun DashboardScreen(
     onNavigateToAskVela: () -> Unit = {},
     onNavigateToOcrPreview: () -> Unit = {},
     onNavigateToSuccess: (Uri) -> Unit = {},
-    analysisViewModel: DocumentAnalysisViewModel = hiltViewModel()
+    analysisViewModel: DocumentAnalysisViewModel = hiltViewModel(),
+    settingsViewModel: SettingsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     var showPermissionDialog by remember { mutableStateOf(!PermissionHelper.hasStoragePermission(context)) }
@@ -82,6 +85,8 @@ fun DashboardScreen(
     var scannedPageUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
     var scannedPdfUri by remember { mutableStateOf<Uri?>(null) }
     val analysisTaskState by analysisViewModel.taskState.collectAsState()
+    val lastSeenVersionCode by settingsViewModel.lastSeenVersionCode.collectAsState()
+    val shouldShowWhatsNew = !showPermissionDialog && settingsViewModel.shouldShowWhatsNew(lastSeenVersionCode)
 
     LaunchedEffect(analysisTaskState) {
         when (analysisTaskState) {
@@ -799,6 +804,14 @@ fun DashboardScreen(
                 }
             }
         }
+    }
+
+    if (shouldShowWhatsNew) {
+        WhatsNewDialog(
+            currentVersionCode = settingsViewModel.currentVersionCode,
+            showFullHistory = false,
+            onDismiss = { settingsViewModel.markWhatsNewSeen() }
+        )
     }
 }
 
