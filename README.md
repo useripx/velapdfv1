@@ -38,7 +38,7 @@
 - **Edit & Scan Ulang Dokumen:** Pindai ulang dan kelola format output hasil pindai sebelum disimpan.
 - **Riwayat & Pengaturan Lokal:** Penyimpanan riwayat otomatis pada **Room Database** serta preferensi tema/ukuran halaman/kualitas kompresi di **DataStore Preferences**.
 - **Mode Tamu Offline & Autentikasi Opsional:** Mendukung **"Masuk Sebagai Tamu (Mode Offline)"** maupun opsi masuk Google/Email via Credential Manager & Firebase.
-- **OCR & Analisis Dokumen AI — ASK Vela (`v1.7.0` Offline AI, Auto-Archiving & FTS4 Search):** Pemindaian kamera/galeri & pembacaan rentang halaman berkas PDF secara **100% luring** melalui arsitektur hibrida (**iText7 `PdfTextExtractor`** + fallback **Google ML Kit OCR**), prapemrosesan NLP Bahasa Indonesia, Ontologi & SPO (*4 berkas JSON*), *Forward Chaining*, pengarsipan otomatis ke 6 folder `Documents/VelaPDF/<Kategori>/` (*Scoped Storage*), pencarian isi dokumen cepat berbasis **Room `@Fts4`** lengkap dengan deteksi *Broken URI*, navigasi `Riwayat` terintegrasi, dan ekspor ringkasan ke PDF.
+- **OCR & Analisis Dokumen AI — ASK Vela (`v1.8.0` Offline AI, Auto-Archiving, FTS4 Search & What's New):** Pemindaian kamera/galeri & pembacaan rentang halaman berkas PDF secara **100% luring** melalui arsitektur hibrida (**iText7 `PdfTextExtractor`** + fallback **Google ML Kit OCR**), prapemrosesan NLP Bahasa Indonesia, Ontologi & SPO (*4 berkas JSON*), *Forward Chaining*, pengarsipan otomatis ke 6 folder `Documents/VelaPDF/<Kategori>/` (*Scoped Storage*), pencarian isi dokumen cepat berbasis **Room `@Fts4`** lengkap dengan deteksi *Broken URI*, pop-up **What's New** 1× setelah update beserta menu *changelog* di Pengaturan, dan ekspor ringkasan ke PDF.
 
 ---
 

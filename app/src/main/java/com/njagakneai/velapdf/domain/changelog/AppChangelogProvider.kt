@@ -1,0 +1,74 @@
+package com.njagakneai.velapdf.domain.changelog
+
+/**
+ * Model catatan pembaruan (changelog) luring per versi VelaPDF.
+ */
+data class ReleaseChangelogEntry(
+    val versionCode: Int,
+    val versionName: String,
+    val title: String,
+    val releaseDate: String,
+    val highlights: List<String>
+)
+
+/**
+ * Sumber changelog terpusat (100% luring) untuk pop-up "What's New" 1x setelah update
+ * serta tampilan riwayat pembaruan di layar Pengaturan.
+ */
+object AppChangelogProvider {
+
+    val entries: List<ReleaseChangelogEntry> = listOf(
+        ReleaseChangelogEntry(
+            versionCode = 8,
+            versionName = "1.8.0",
+            title = "Pengarsipan Otomatis, Pencarian Isi FTS4 & What's New",
+            releaseDate = "02 Desember 2026",
+            highlights = listOf(
+                "Pengarsipan Otomatis 6 Folder: Hasil analisis dokumen kini otomatis diarsipkan ke Documents/VelaPDF/<Kategori>/ (Administrasi_Sekolah, Perangkat_Pembelajaran, Evaluasi_dan_Asesmen, Identitas_dan_Sertifikat, Laporan_Kegiatan, dan Lainnya) sesuai Scoped Storage.",
+                "Pencarian Berbasis Isi (Room FTS4): Cari dokumen berdasarkan kata kunci di dalam isi teks OCR/PDF (bukan hanya judul file), lengkap dengan cuplikan kalimat yang cocok.",
+                "Deteksi Berkas Hilang (Broken URI): Jika file arsip dihapus dari File Manager, aplikasi menampilkan peringatan aman dan menawarkan pembersihan indeks.",
+                "Pop-up What's New & Menu Pengaturan: Ringkasan pembaruan tampil otomatis 1x setelah update dan dapat dibuka ulang kapan saja di menu Pengaturan."
+            )
+        ),
+        ReleaseChangelogEntry(
+            versionCode = 7,
+            versionName = "1.7.0",
+            title = "Auto-Archiving 6 Folder & Pencarian Berbasis Isi FTS4",
+            releaseDate = "02 Desember 2026",
+            highlights = listOf(
+                "Pengarsipan otomatis ke 6 sub-folder Documents/VelaPDF/<Kategori>/ tanpa izin MANAGE_EXTERNAL_STORAGE.",
+                "Pencarian isi dokumen cepat menggunakan Room @Fts4 (migrasi database v2 -> v3) + cuplikan kecocokan.",
+                "Validasi Broken URI dan peningkatan kontras badge arsip pada Ringkasan & Kesimpulan."
+            )
+        ),
+        ReleaseChangelogEntry(
+            versionCode = 6,
+            versionName = "1.6.0",
+            title = "Sinkronisasi Riwayat & Finalisasi Audit UI",
+            releaseDate = "02 Desember 2026",
+            highlights = listOf(
+                "Tombol ikon Riwayat di layar Image to PDF, Merge PDF, dan PDF to Image kini terhubung langsung ke Riwayat Konversi.",
+                "Penambahan imePadding pada kolom nama berkas agar tidak tertutup keyboard."
+            )
+        ),
+        ReleaseChangelogEntry(
+            versionCode = 5,
+            versionName = "1.5.0",
+            title = "Ekstraktor Hibrida iText7 + ML Kit OCR & Polish UI",
+            releaseDate = "12 November 2026",
+            highlights = listOf(
+                "Ekstraksi hibrida cepat iText7 + fallback ML Kit OCR on-device (100% luring).",
+                "Perbaikan tata letak PDF to Image dan tombol Kembali ke Beranda pada Riwayat Konversi."
+            )
+        )
+    )
+
+    fun latestEntryFor(currentVersionCode: Int): ReleaseChangelogEntry {
+        return entries.firstOrNull { it.versionCode <= currentVersionCode } ?: entries.first()
+    }
+
+    fun shouldShowWhatsNew(lastSeenVersionCode: Int, currentVersionCode: Int): Boolean {
+        if (currentVersionCode <= 0) return false
+        return lastSeenVersionCode < currentVersionCode
+    }
+}
