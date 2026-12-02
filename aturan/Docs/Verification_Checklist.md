@@ -44,3 +44,12 @@
 - [x] UI Dark Mode + `font_scale 1.25x` + tombol `History` di `ImageToPdfScreen`, `MergePdfScreen`, dan `PdfToImageScreen` terverifikasi di emulator `Tes_untuk_Real_Phone` (5 PNG di `aturan/Docs/Evidence/SS/valid/tahap4/`).
 - [x] Laporan Bab IV (`laporan_bab4_hasil_pengujian.md`), kuesioner SUS siap sebar, panduan `gh` CLI Release APK, `tahap4.md`, dan `Panduan_Belajar_Dosen.md` lengkap tersinkron.
 - [ ] Sisa 5 poin UAT manual di HP **Infinix Note 30** (`L51, L52, L53, L62, L71` pada `Checklist_Uji_HP_Infinix_Note30.md`) & perintah `buatkan rilis` menuju **`v1.6.0`**.
+
+
+---
+
+## Verifikasi Rilis `v1.6.0` (`02/12/2026`)
+- [x] `versionCode = 6`, `versionName = "1.6.0"` di `app/build.gradle.kts` & `README.md`.
+- [x] `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease` lulus (`26/26` unit test PASS, `0` lint error/warning).
+- [x] Ekspor `release/VelaPDF-v1.6.0-debug.apk` & `release/VelaPDF-v1.6.0-release-unsigned.apk` dengan checksum SHA-256 terverifikasi.
+- [x] Merge ke `develop` dan `main` (tanpa folder `aturan/`), tag `v1.6.0`, dan push ke `origin`.
