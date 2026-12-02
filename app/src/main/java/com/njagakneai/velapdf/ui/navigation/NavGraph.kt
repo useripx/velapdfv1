@@ -162,6 +162,9 @@ fun AppNavigation(
                 onNavigateToOcrPreview = {
                     navController.navigate(Screen.OcrPreview.route)
                 },
+                onNavigateToHistory = {
+                    navController.navigate(Screen.History.route)
+                },
                 updatedImage = updatedImage
             )
         }
@@ -181,6 +184,9 @@ fun AppNavigation(
                     navController.navigate(Screen.Success.createRoute(encodedUri)) {
                         popUpTo(Screen.MergePdf.route) { inclusive = true }
                     }
+                },
+                onNavigateToHistory = {
+                    navController.navigate(Screen.History.route)
                 }
             )
         }
@@ -200,6 +206,9 @@ fun AppNavigation(
                     navController.navigate(Screen.Success.createRoute(encodedUri)) {
                         popUpTo(Screen.PdfToImage.route) { inclusive = true }
                     }
+                },
+                onNavigateToHistory = {
+                    navController.navigate(Screen.History.route)
                 }
             )
         }

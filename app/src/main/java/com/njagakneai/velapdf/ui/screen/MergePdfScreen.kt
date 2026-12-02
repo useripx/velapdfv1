@@ -51,6 +51,7 @@ import com.njagakneai.velapdf.ui.components.CompressionDialog
 fun MergePdfScreen(
     onNavigateBack: () -> Unit,
     onMergeSuccess: ((String) -> Unit)? = null,
+    onNavigateToHistory: () -> Unit = {},
     viewModel: MergePdfViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -141,7 +142,7 @@ fun MergePdfScreen(
                         }
                     },
                     actions = {
-                        IconButton(onClick = { /* TODO History */ }) {
+                        IconButton(onClick = onNavigateToHistory) {
                             Icon(
                                 imageVector = Icons.Default.History,
                                 contentDescription = "History",
@@ -169,6 +170,7 @@ fun MergePdfScreen(
                         modifier = Modifier
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                             .navigationBarsPadding()
+                            .imePadding()
                     ) {
                         // Progress bar during merge
                         if (isMerging) {
