@@ -253,3 +253,13 @@ Temuan uji langsung oleh **Yogi Ario (`@useripx`)** di **Infinix Note 30** pada 
 2. **`[DEF-FIX-002]` — RESOLVED (Tombol Kembali ke Beranda pada `HistoryScreen.kt`):**
    - Menambahkan `navigationIcon` (`Icons.AutoMirrored.Filled.ArrowBack`, `contentDescription = "Kembali ke Beranda"`) di `TopAppBar` serta tombol `OutlinedButton("Kembali ke Beranda")` pada kondisi riwayat kosong di [`HistoryScreen.kt`](file:///C:/Users/yogia/AndroidStudioProjects/VelaPDF/app/src/main/java/com/njagakneai/velapdf/ui/screen/HistoryScreen.kt#L35-L66), dan memastikan [`NavGraph.kt`](file:///C:/Users/yogia/AndroidStudioProjects/VelaPDF/app/src/main/java/com/njagakneai/velapdf/ui/navigation/NavGraph.kt#L214-L220) mem-pop stack ke `Screen.Dashboard.route`.
    - **Bukti:** [`fix/01_history_back_button.png`](Evidence/SS/valid/fix/01_history_back_button.png) & verifikasi UI tree kembali ke Dashboard (`Beranda`).
+
+
+---
+
+## Update Audit Tahap 04 (`feature/04_finalisasi_bab4_dan_audit_akhir` — 12/11/2026)
+
+| ID | Lokasi / Layar | Masalah yang Ditemukan | Tindakan / Status |
+| :--- | :--- | :--- | :--- |
+| **`DEF-AUD-401`** | `ImageToPdfScreen.kt`, `MergePdfScreen.kt`, `PdfToImageScreen.kt`, `NavGraph.kt` | Ikon `History` di `TopAppBar` ketiga layar utilitas masih placeholder `/* TODO History */`, serta `bottomBar` kolom nama file belum memakai `.imePadding()`. | **CLOSED** — `onNavigateToHistory: () -> Unit = {}` disambungkan ke `Screen.History.route` melalui `NavGraph.kt`, `.imePadding()` ditambahkan di `ImageToPdfScreen` & `MergePdfScreen`, terverifikasi di emulator (*Dark Mode* + `font_scale 1.25x`). |
+| **`DEF-LEG-001` & `DEF-LEG-008`** | `HomeScreen.kt` / `PdfToImage` & `AndroidManifest.xml` (`READ_MEDIA_VIDEO`) | Temuan legacy non-kritis dari audit awal. | **ISOLATED (Sadar & Aman)** — Dipertahankan terisolasi pada Tahap 04 agar kestabilan alur teruji tetap terjaga menjelang rilis penutup `v1.6.0`. |

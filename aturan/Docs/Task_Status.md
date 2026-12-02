@@ -36,3 +36,24 @@
 2. Tinjau **Implementation Plan — Tahap 04** pada `implementation_plan.md` / [`Implementation_plan.md`](Implementation_plan.md) lalu beri komentar/pilih paket kerja atau klik **`Proceed`** untuk memulai eksekusi Tahap 04.
 3. Selesaikan 5 butir checklist tersisa (`L51`, `L52`, `L53`, `L62`, `L71`) pada [`Checklist_Uji_HP_Infinix_Note30.md`](Checklist_Uji_HP_Infinix_Note30.md) (dan sambungkan USB HP bila ingin benchmark ARM64 untuk tabel Bab IV).
 4. Konfirmasi pencadangan transkrip percakapan hari ini ke `aturan/Docs/chat/riwayat12112026.md`.
+
+
+---
+
+## Update Status Tahap 04 (`feature/04_finalisasi_bab4_dan_audit_akhir` — 12/11/2026)
+- **Status Proyek:** Implementasi & Audit Tahap 04 **SELESAI** (siap UAT final Infinix Note 30 & rilis penutup `v1.6.0`).
+- **Paket 4A (Bab IV, Black-Box & SUS):** **DONE** — [`laporan_bab4_hasil_pengujian.md`](../alatuji/06_pemetaan_tugas_akademik/laporan_bab4_hasil_pengujian.md), [`aturan/simpan/tahap4.md`](../simpan/tahap4.md), & [`Panduan_Belajar_Dosen.md`](Panduan_Belajar_Dosen.md).
+- **Paket 4B (UAT HP Fisik Manual):** **MENUNGGU UAT YOGI** — 5 poin checklist (`L51, L52, L53, L62, L71`) tetap `[ ]` di [`Checklist_Uji_HP_Infinix_Note30.md`](Checklist_Uji_HP_Infinix_Note30.md); benchmark otomatis ARM64 via USB ADB dicatat belum dijalankan (opsional, tanpa kabel ADB).
+- **Paket 4C (Audit UI & Sambungkan Tombol History):** **DONE** — Tombol `History` pada `ImageToPdfScreen`, `MergePdfScreen`, & `PdfToImageScreen` terhubung ke `Screen.History.route`; `.imePadding()` ditambahkan pada `bottomBar` (`ImageToPdfScreen`, `MergePdfScreen`); `26/26` unit test PASS, `0` lint error/warning; bukti emulator tersimpan di `aturan/Docs/Evidence/SS/valid/tahap4/`.
+- **Paket 4D Opsi 1 (Panduan `gh` CLI Release APK):** **DONE** — Terdokumentasi pada Bagian `4.5` di `laporan_bab4_hasil_pengujian.md`.
+
+
+---
+
+## Rilis Penutup `v1.6.0` (`02/12/2026`)
+- **Versi Rilis:** `versionCode = 6`, `versionName = "1.6.0"` ([`app/build.gradle.kts`](../../app/build.gradle.kts#L17-L18)).
+- **Status Build & Quality Gate:** `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease` **BUILD SUCCESSFUL** (`26/26` unit test PASS, `0` lint errors, `0` lint warnings).
+- **Artefak APK Lokal (di-`.gitignore`):**
+  - `release/VelaPDF-v1.6.0-debug.apk` (`76.877.045` bytes, SHA256 `F86768650003C5DE541045CBE7FD6072B67958960737917E37D7FF4383475B37`)
+  - `release/VelaPDF-v1.6.0-release-unsigned.apk` (`68.282.231` bytes, SHA256 `CF976E50E287198C0AB0659B5076497E6CA0EE1F8375AB0CAD0B5C550A219EA0`)
+- **Catatan Upload GitHub Release:** `gh` CLI belum terpasang di mesin lokal sehingga tag `v1.6.0` di-push via `git`, dan file `.apk` dapat dilampirkan langsung ke GitHub Release `v1.6.0` via Web UI atau `gh release create` setelah instalasi `gh`.

@@ -29,3 +29,11 @@ Folder `aturan/simpan/` menyimpan panduan belajar mendalam per tahapan pengemban
 - [`batasan_masalah.md`](batasan_masalah.md) — Batasan ruang lingkup resmi (khusus Bahasa Indonesia, tanpa chatbot Q&A, tanpa Cloud LLM, non-password PDF/foto, rentang halaman maks. 35 hal./sesi).
 - [`Database_Design.md`](Database_Design.md) — Kamus data Room SQLite `velapdf_database` v1 &rarr; v2 (`history_table` & `analysis_history_table`).
 - [`alatuji/`](../alatuji/README.md) — Sampel dokumen uji otentik `SK-01` s.d. `SK-05`, spesifikasi testbed, dan `ground_truth_facts.json`.
+
+
+---
+
+### Tahap 04 — Finalisasi Data Bab IV Skripsi, Black-Box, SUS & Audit Akhir (`feature/04_finalisasi_bab4_dan_audit_akhir`)
+- **Ringkasan & Bank Soal Sidang Akhir (Q37–Q42):** [`aturan/simpan/tahap4.md`](../simpan/tahap4.md)
+- **Laporan Resmi Hasil Pengujian Bab IV + Instrumen SUS Siap Sebar + Panduan `gh` CLI Release APK:** [`laporan_bab4_hasil_pengujian.md`](../alatuji/06_pemetaan_tugas_akademik/laporan_bab4_hasil_pengujian.md)
+- **Fokus Presentasi Dosen:** Membedakan data simulasi *Toy Walkthrough* SUS ($\overline{\text{SUS}} = 78{,}50$) vs kuesioner aktual siap sebar, membuktikan percepatan Hybrid Pipeline (`13,48×` / `-92,58%` latensi, `-70,97%` Native Heap), `P_valid = 100,0%` Black-Box, **26/26 Unit Test PASS**, dan integrasi penuh tombol `History` di seluruh layar utilitas PDF.
