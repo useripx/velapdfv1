@@ -129,3 +129,10 @@ Selama uji empiris Tahap 02 dan temuan langsung pengguna (*"perangkuman kadang s
   3. Mengimplementasikan `AndroidSafeXmlParserFactory : DefaultSafeXmlParserFactory` dan mendaftarkannya lewat `XmlProcessorCreator.setXmlParserFactory(...)` agar Android Harmony/Expat parser tidak melempar `UnsupportedOperationException` saat membaca metadata PDF.
 - **Narasi Adaptif Surat Pendek (`FactBasedSummarizer.kt`) & Kontras UI (`AskVelaScreen`, `AnalysisProgressOverlay`, `DocumentSummaryScreen`):** Menyesuaikan panjang ringkasan eksekutif untuk dokumen pendek (`< 220` kata) agar tetap memadat (`38.0%–58.0%`) dan menjaga kontras ikon putih di atas `primaryContainer`.
 - *Konsekuensi:* Waktu benchmark 17 PDF di emulator turun **~11.7x** dari `344.329s` menjadi `29.467s`, akurasi karakter PDF digital meningkat tajam, sekaligus tetap mempertahankan kemampuan baca kamera langsung dan scan gambar luring.
+
+
+---
+
+## `ADR-007` — Pengarsipan Otomatis 6 Folder (`Scoped Storage`) & Pencarian Isi (`Room FTS4`) (`02/12/2026` — Tahap 05)
+- **Keputusan:** Menyelaraskan basis pengetahuan ke 6 folder arsip (`Administrasi_Sekolah`, `Perangkat_Pembelajaran`, `Evaluasi_dan_Asesmen`, `Identitas_dan_Sertifikat`, `Laporan_Kegiatan`, `Lainnya`), mengimplementasikan `AutoArchiveManager` berbasis `MediaStore.Files` (`RELATIVE_PATH = Documents/VelaPDF/<Kategori>/`) tanpa `MANAGE_EXTERNAL_STORAGE`, serta menaikkan `AppDatabase` ke `v3` dengan `MIGRATION_2_3` dan tabel virtual `analysis_history_fts` (`@Fts4`) + deteksi *Broken URI* di `ContentSearchManager`.
+- **Alasan:** Memenuhi `aturan/Docs/handoff/handoff.md` secara 100% luring, aman bagi privasi & kebijakan Play Store, serta menjaga *backward compatibility* data riwayat pengguna lama.

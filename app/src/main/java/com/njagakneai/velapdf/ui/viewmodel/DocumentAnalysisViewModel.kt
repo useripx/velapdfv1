@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.njagakneai.velapdf.data.database.HistoryDao
 import com.njagakneai.velapdf.data.model.AnalysisHistoryEntity
 import com.njagakneai.velapdf.data.model.HistoryEntity
+import com.njagakneai.velapdf.data.search.ContentSearchMatch
 import com.njagakneai.velapdf.data.repository.DocumentAnalysisRepository
 import com.njagakneai.velapdf.domain.model.DocumentMetadata
 import com.njagakneai.velapdf.domain.model.DocumentSummary
@@ -30,9 +31,12 @@ internal fun filterAnalysisHistory(
         entity.documentTitle.lowercase().contains(needle) ||
             entity.documentType.lowercase().contains(needle) ||
             entity.dominantTopic.lowercase().contains(needle) ||
+            entity.archiveCategory.lowercase().contains(needle) ||
+            entity.topKeywords.lowercase().contains(needle) ||
             entity.pageRangeLabel.lowercase().contains(needle) ||
             entity.conclusionText.lowercase().contains(needle) ||
-            entity.summaryText.lowercase().contains(needle)
+            entity.summaryText.lowercase().contains(needle) ||
+            entity.cleanedContentText.lowercase().contains(needle)
     }
 }
 
@@ -85,6 +89,14 @@ class DocumentAnalysisViewModel @Inject constructor(
         combine(analysisHistory, _historySearchQuery) { history, query ->
             filterAnalysisHistory(history, query)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val contentSearchMatches: StateFlow<List<ContentSearchMatch>> =
+        combine(analysisHistory, _historySearchQuery) { history, query ->
+            repository.searchHistoryByContent(query, history)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val _brokenUriAlertItem = MutableStateFlow<AnalysisHistoryEntity?>(null)
+    val brokenUriAlertItem: StateFlow<AnalysisHistoryEntity?> = _brokenUriAlertItem.asStateFlow()
 
     private val _isSelectionMode = MutableStateFlow(false)
     val isSelectionMode: StateFlow<Boolean> = _isSelectionMode.asStateFlow()
@@ -335,6 +347,30 @@ class DocumentAnalysisViewModel @Inject constructor(
             repository.deleteSavedAnalysis(historyId)
             _selectedHistoryIds.value = _selectedHistoryIds.value - historyId
         }
+    }
+
+    fun checkAndOpenArchivedDocument(
+        entity: AnalysisHistoryEntity,
+        onAccessible: (Uri) -> Unit
+    ) {
+        val targetUriStr = entity.archivedUri.ifBlank { entity.sourceUri }
+        viewModelScope.launch {
+            val isOk = repository.isArchivedFileAccessible(targetUriStr)
+            if (isOk) {
+                onAccessible(Uri.parse(targetUriStr))
+            } else {
+                _brokenUriAlertItem.value = entity
+            }
+        }
+    }
+
+    fun dismissBrokenUriAlert() {
+        _brokenUriAlertItem.value = null
+    }
+
+    fun removeBrokenHistoryEntry(historyId: Int) {
+        _brokenUriAlertItem.value = null
+        deleteSavedAnalysis(historyId)
     }
 
     fun exportCurrentSummaryToPdf(shareImmediately: Boolean) {

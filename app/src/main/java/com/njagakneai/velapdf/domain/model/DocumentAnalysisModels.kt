@@ -234,5 +234,8 @@ data class DocumentSummary(
     val contentSummaryPoints: List<String> = keyPoints,
     val ruleBasedKeyPoints: List<String> = obligationsAndDeadlines,
     val ontologyPropertyBindings: List<OntologyPropertyBinding> = emptyList(),
-    val missingRequiredProperties: List<String> = emptyList()
+    val missingRequiredProperties: List<String> = emptyList(),
+    val archiveCategory: String = "Lainnya",
+    val archivedUri: String = "",
+    val archiveRelativePath: String = ""
 )

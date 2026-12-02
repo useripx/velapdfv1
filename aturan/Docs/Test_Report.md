@@ -174,3 +174,21 @@ Uji manual di HP fisik **Infinix Note 30** telah dijalankan oleh peneliti (`@use
 | 4 | [`04_ask_vela_dark_125.png`](Evidence/SS/valid/tahap4/04_ask_vela_dark_125.png) | `ASK Vela` pada *Dark Mode* + skala font `1.25x` dalam *Airplane Mode ON* menampilkan riwayat `SK-01` (`17 fakta SPO`) dan kontrol pencarian/hapus massal. | **VERIFIED** |
 | 5 | [`05_pdf_to_image_dark_125.png`](Evidence/SS/valid/tahap4/05_pdf_to_image_dark_125.png) | `PdfToImageScreen` pada *Dark Mode* + skala font `1.25x`, ikon `History` aktif membuka `HistoryScreen`. | **VERIFIED** |
 
+
+
+---
+
+## 7. Pengujian & Verifikasi Tahap 05 (*Auto-Archiving* & *Content-Based Search* FTS4 — `02/12/2026`)
+
+### 7.1 Quality Gates Build (`feature/05_auto_archive_dan_content_search`)
+- **Automated Unit Tests (`./gradlew testDebugUnitTest`):** **31 / 31 PASS** (`0 failed`, `0 errors`, `0 skipped`), termasuk 5 unit test baru:
+  - `ArchiveCategoryMapperTest` (`3` test): pemetaan 6 folder arsip, resolusi dokumen gabungan *"Laporan Hasil Asesmen"* -> `Evaluasi_dan_Asesmen`, serta verifikasi prioritas `RULE_17` (8) > `RULE_08` (7) di `RuleInferenceEngine`.
+  - `ContentSearchManagerTest` (`2` test): sanitasi query FTS4 + prefix wildcard, pencarian berkas nama acak (`Scan_20261118_001.pdf`) melalui isi teks (`"Laporan kelas"`), serta ekstraksi *match snippet*.
+- **Static Analysis (`./gradlew lintDebug` via `lint-results-debug.sarif`):** **0 errors, 0 warnings**.
+- **Debug Assembly (`./gradlew assembleDebug`):** `BUILD SUCCESSFUL`.
+
+### 7.2 Verifikasi Fungsional Emulator (`Tes_untuk_Real_Phone` — *Airplane Mode ON*)
+| No | Berkas Bukti / Lokasi | Skenario yang Diverifikasi | Status |
+| :-: | :--- | :--- | :---: |
+| 1 | [`01_summary_auto_archive_sk01.png`](Evidence/SS/valid/tahap5/01_summary_auto_archive_sk01.png) | Analisis luring `SK-01_Surat_Keputusan_Rektor.pdf` otomatis mengarsipkan berkas ke `/sdcard/Documents/VelaPDF/Administrasi_Sekolah/SK-01_Surat_Keputusan_Rektor.pdf` (`5.136 bytes`) dan menampilkan badge `Arsip Luring` di `DocumentSummaryScreen`. | **VERIFIED** |
+| 2 | [`02_ask_vela_content_search_fts.png`](Evidence/SS/valid/tahap5/02_ask_vela_content_search_fts.png) | Kueri `"kalender"` pada `AskVelaScreen` menemukan `SK-01` via Room `@Fts4` (`Cocok pada isi dokumen` + cuplikan teks + label `Arsip: Administrasi_Sekolah`). | **VERIFIED** |

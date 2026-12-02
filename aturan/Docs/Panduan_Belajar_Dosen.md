@@ -37,3 +37,10 @@ Folder `aturan/simpan/` menyimpan panduan belajar mendalam per tahapan pengemban
 - **Ringkasan & Bank Soal Sidang Akhir (Q37–Q42):** [`aturan/simpan/tahap4.md`](../simpan/tahap4.md)
 - **Laporan Resmi Hasil Pengujian Bab IV + Instrumen SUS Siap Sebar + Panduan `gh` CLI Release APK:** [`laporan_bab4_hasil_pengujian.md`](../alatuji/06_pemetaan_tugas_akademik/laporan_bab4_hasil_pengujian.md)
 - **Fokus Presentasi Dosen:** Membedakan data simulasi *Toy Walkthrough* SUS ($\overline{\text{SUS}} = 78{,}50$) vs kuesioner aktual siap sebar, membuktikan percepatan Hybrid Pipeline (`13,48×` / `-92,58%` latensi, `-70,97%` Native Heap), `P_valid = 100,0%` Black-Box, **26/26 Unit Test PASS**, dan integrasi penuh tombol `History` di seluruh layar utilitas PDF.
+
+
+---
+
+### Tahap 05 — Pengarsipan Otomatis & Pencarian Berbasis Isi (`feature/05_auto_archive_dan_content_search`)
+- **Ringkasan & Bank Soal Sidang (Q43–Q46):** [`aturan/simpan/tahap5.md`](../simpan/tahap5.md)
+- **Fokus Teknis:** Penyelarasan 6 folder arsip (`RULE_17..19`), `AutoArchiveManager` patuh *Scoped Storage* (`MediaStore.Files` tanpa `MANAGE_EXTERNAL_STORAGE`), Room `@Fts4` (`MIGRATION_2_3`), `ContentSearchManager` + deteksi *Broken URI*, serta integrasi UI di `DocumentSummaryScreen` & `AskVelaScreen`.

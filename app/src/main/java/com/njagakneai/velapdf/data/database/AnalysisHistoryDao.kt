@@ -19,6 +19,16 @@ interface AnalysisHistoryDao {
     @Query("SELECT * FROM analysis_history_table WHERE id = :id LIMIT 1")
     suspend fun getAnalysisById(id: Int): AnalysisHistoryEntity?
 
+    @Query(
+        """
+        SELECT a.* FROM analysis_history_table AS a
+        JOIN analysis_history_fts AS f ON a.id = f.rowid
+        WHERE analysis_history_fts MATCH :ftsQuery
+        ORDER BY a.timestamp DESC
+        """
+    )
+    suspend fun searchByContentFts(ftsQuery: String): List<AnalysisHistoryEntity>
+
     @Query("DELETE FROM analysis_history_table WHERE id = :id")
     suspend fun deleteById(id: Int)
 

@@ -39,6 +39,39 @@ object DatabaseModule {
         }
     }
 
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE `analysis_history_table` ADD COLUMN `cleanedContentText` TEXT NOT NULL DEFAULT ''"
+            )
+            db.execSQL(
+                "ALTER TABLE `analysis_history_table` ADD COLUMN `topKeywords` TEXT NOT NULL DEFAULT ''"
+            )
+            db.execSQL(
+                "ALTER TABLE `analysis_history_table` ADD COLUMN `archiveCategory` TEXT NOT NULL DEFAULT 'Lainnya'"
+            )
+            db.execSQL(
+                "ALTER TABLE `analysis_history_table` ADD COLUMN `archivedUri` TEXT NOT NULL DEFAULT ''"
+            )
+            db.execSQL(
+                """
+                CREATE VIRTUAL TABLE IF NOT EXISTS `analysis_history_fts` USING FTS4(
+                    `documentTitle`,
+                    `documentType`,
+                    `dominantTopic`,
+                    `summaryText`,
+                    `conclusionText`,
+                    `cleanedContentText`,
+                    `topKeywords`,
+                    `archiveCategory`,
+                    content=`analysis_history_table`
+                )
+                """.trimIndent()
+            )
+            db.execSQL("INSERT INTO `analysis_history_fts`(`analysis_history_fts`) VALUES('rebuild')")
+        }
+    }
+
     @Provides
     @Singleton
     fun provideAppDatabase(@ApplicationContext appContext: Context): AppDatabase {
@@ -47,7 +80,7 @@ object DatabaseModule {
             AppDatabase::class.java,
             "velapdf_database"
         )
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
     }
 

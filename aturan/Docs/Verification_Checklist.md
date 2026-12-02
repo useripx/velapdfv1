@@ -53,3 +53,13 @@
 - [x] `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease` lulus (`26/26` unit test PASS, `0` lint error/warning).
 - [x] Ekspor `release/VelaPDF-v1.6.0-debug.apk` & `release/VelaPDF-v1.6.0-release-unsigned.apk` dengan checksum SHA-256 terverifikasi.
 - [x] Merge ke `develop` dan `main` (tanpa folder `aturan/`), tag `v1.6.0`, dan push ke `origin`.
+
+
+---
+
+## Checklist Verifikasi Tahap 05 (`02/12/2026`)
+- [x] Penyelarasan 6 kategori folder arsip di `document_ontology.json` & `production_rules.json` (`RULE_17..19`) tanpa regresi `SK-01..05`.
+- [x] `AutoArchiveManager` menggunakan *Scoped Storage* (`MediaStore.Files` API 29+ & `DIRECTORY_DOCUMENTS` API 26–28) tanpa `MANAGE_EXTERNAL_STORAGE`.
+- [x] `AppDatabase` dinaikkan ke `version = 3` dengan `MIGRATION_2_3` aman, `AnalysisHistoryFtsEntity` (`@Fts4`), & `ContentSearchManager` (*Broken URI handling*).
+- [x] `./gradlew testDebugUnitTest lintDebug assembleDebug` lulus **31 / 31 unit test PASS** & **0 lint error / 0 lint warning** setelah suntingan Kotlin terakhir.
+- [x] Verifikasi emulator `Tes_untuk_Real_Phone` (*Airplane Mode ON*): file arsip tercipta di `Documents/VelaPDF/Administrasi_Sekolah/` & pencarian FTS4 `"kalender"` menampilkan cuplikan isi (`aturan/Docs/Evidence/SS/valid/tahap5/`).
