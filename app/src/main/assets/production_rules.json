@@ -380,6 +380,72 @@
         "summaryBulletPoint": "Klasifikasi Aturan: Materi bacaan informatif yang memaparkan gagasan pokok dan pembahasan umum.",
         "actionRequired": "Gunakan ringkasan isi dokumen sebagai catatan telaah cepat."
       }
+    },
+    {
+      "ruleId": "RULE_17",
+      "ruleName": "Klasifikasi Evaluasi dan Asesmen",
+      "description": "Jika fakta konsep Tahap 3a menunjuk EvaluasiAsesmen, maka diklasifikasikan sebagai Evaluasi & Asesmen (prioritas 8 mengungguli LaporanResmi pada dokumen gabungan seperti Laporan Hasil Asesmen).",
+      "priority": 8,
+      "conditions": [
+        {
+          "subject": "Dokumen",
+          "predicate": "mengindikasikanKonsep",
+          "operator": "EQUALS",
+          "targetValue": "EvaluasiAsesmen"
+        }
+      ],
+      "action": {
+        "inferredSubject": "Dokumen",
+        "inferredPredicate": "terklasifikasiSebagai",
+        "inferredObject": "Evaluasi & Asesmen",
+        "category": "KLASIFIKASI_DOKUMEN",
+        "summaryBulletPoint": "Klasifikasi Aturan: Dokumen Evaluasi & Asesmen (soal, kisi-kisi, rubrik, atau rekap hasil penilaian).",
+        "actionRequired": "Periksa instrumen penilaian, rubrik, atau rekap capaian nilai peserta didik."
+      }
+    },
+    {
+      "ruleId": "RULE_18",
+      "ruleName": "Klasifikasi Identitas dan Sertifikat",
+      "description": "Jika fakta konsep Tahap 3a menunjuk IdentitasSertifikat, maka diklasifikasikan sebagai Identitas & Sertifikat.",
+      "priority": 8,
+      "conditions": [
+        {
+          "subject": "Dokumen",
+          "predicate": "mengindikasikanKonsep",
+          "operator": "EQUALS",
+          "targetValue": "IdentitasSertifikat"
+        }
+      ],
+      "action": {
+        "inferredSubject": "Dokumen",
+        "inferredPredicate": "terklasifikasiSebagai",
+        "inferredObject": "Identitas & Sertifikat",
+        "category": "KLASIFIKASI_DOKUMEN",
+        "summaryBulletPoint": "Klasifikasi Aturan: Dokumen Identitas & Sertifikat resmi (KTP, KK, ijazah, atau sertifikat pelatihan).",
+        "actionRequired": "Pastikan nomor identitas/sertifikat dan tanggal penerbitan tersimpan aman di arsip."
+      }
+    },
+    {
+      "ruleId": "RULE_19",
+      "ruleName": "Klasifikasi Perangkat Pembelajaran",
+      "description": "Jika fakta konsep Tahap 3a menunjuk PerangkatPembelajaran, maka diklasifikasikan sebagai Perangkat Pembelajaran.",
+      "priority": 7,
+      "conditions": [
+        {
+          "subject": "Dokumen",
+          "predicate": "mengindikasikanKonsep",
+          "operator": "EQUALS",
+          "targetValue": "PerangkatPembelajaran"
+        }
+      ],
+      "action": {
+        "inferredSubject": "Dokumen",
+        "inferredPredicate": "terklasifikasiSebagai",
+        "inferredObject": "Perangkat Pembelajaran",
+        "category": "KLASIFIKASI_DOKUMEN",
+        "summaryBulletPoint": "Klasifikasi Aturan: Perangkat Pembelajaran (RPP, modul ajar, silabus, ATP, atau bahan ajar).",
+        "actionRequired": "Gunakan capaian pembelajaran dan alur materi sebagai acuan pengajaran."
+      }
     }
   ]
 }

@@ -87,6 +87,7 @@ class HistorySearchAndBatchDeleteTest {
             override suspend fun insertAnalysis(entity: AnalysisHistoryEntity): Long = entity.id.toLong()
             override fun getAllAnalyses(): Flow<List<AnalysisHistoryEntity>> = flowOf(emptyList())
             override suspend fun getAnalysisById(id: Int): AnalysisHistoryEntity? = null
+            override suspend fun searchByContentFts(ftsQuery: String): List<AnalysisHistoryEntity> = emptyList()
             override suspend fun deleteById(id: Int) = Unit
             override suspend fun deleteByIds(ids: List<Int>) {
                 recordedBatches.add(ids)
