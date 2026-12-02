@@ -67,3 +67,11 @@
 - **Tugas 2 (`AutoArchiveManager` & `ArchiveCategoryMapper`):** **DONE** — Patuh *Scoped Storage* (`MediaStore.Files` API 29+ & `DIRECTORY_DOCUMENTS` API 26–28, tanpa `MANAGE_EXTERNAL_STORAGE`).
 - **Tugas 3 (`ContentSearchManager` & Room `@Fts4`):** **DONE** — `AppDatabase` v3 (`MIGRATION_2_3`), `AnalysisHistoryFtsEntity`, cuplikan kecocokan isi, & deteksi *Broken URI*.
 - **Tugas 4 (Integrasi Pipeline, UI, & Verifikasi):** **DONE** — `DocumentAnalysisRepository`, `DocumentSummaryScreen`, `AskVelaScreen`, **31/31 unit test PASS**, **0 lint error/warning**, & bukti emulator *Airplane Mode ON* di `aturan/Docs/Evidence/SS/valid/tahap5/`.
+
+
+---
+
+## Update Status Tahap 06 (`feature/06_whats_new_dan_changelog` — 02/12/2026)
+- **Status Proyek:** Implementasi **Tahap 06 SELESAI** (Pop-up *What's New* 1× setelah update & Menu *Changelog* di Pengaturan).
+- **Komponen:** `AppChangelogProvider.kt`, `PreferencesManager.kt` (`LAST_SEEN_VERSION_CODE`), `SettingsViewModel.kt`, `WhatsNewDialog.kt`, `DashboardScreen.kt`, `SettingsScreen.kt`.
+- **Verifikasi:** **33 / 33 unit test PASS** (termasuk `AppChangelogProviderTest`), **0 lint error / 0 lint warning**, `assembleDebug` sukses. *(Uji emulator dilewati karena ruang disk C: penuh saat reboot AVD; siap diuji langsung di HP fisik.)*

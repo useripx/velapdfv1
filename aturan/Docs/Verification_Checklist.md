@@ -63,3 +63,12 @@
 - [x] `AppDatabase` dinaikkan ke `version = 3` dengan `MIGRATION_2_3` aman, `AnalysisHistoryFtsEntity` (`@Fts4`), & `ContentSearchManager` (*Broken URI handling*).
 - [x] `./gradlew testDebugUnitTest lintDebug assembleDebug` lulus **31 / 31 unit test PASS** & **0 lint error / 0 lint warning** setelah suntingan Kotlin terakhir.
 - [x] Verifikasi emulator `Tes_untuk_Real_Phone` (*Airplane Mode ON*): file arsip tercipta di `Documents/VelaPDF/Administrasi_Sekolah/` & pencarian FTS4 `"kalender"` menampilkan cuplikan isi (`aturan/Docs/Evidence/SS/valid/tahap5/`).
+
+
+---
+
+## Checklist Verifikasi Tahap 06 (`02/12/2026`)
+- [x] `AppChangelogProvider.kt` menonjolkan fitur *Auto-Archiving 6 Folder*, *Room FTS4*, dan *Broken URI* dari `v1.7.0` pada pop-up terbaru.
+- [x] `PreferencesManager.kt` menyimpan `LAST_SEEN_VERSION_CODE` di `DataStore` agar pop-up tampil 1× per kenaikan `versionCode`.
+- [x] Menu **"Apa yang Baru (What's New)"** tersedia di `SettingsScreen.kt` untuk melihat ulang *changelog* lengkap.
+- [x] `./gradlew testDebugUnitTest lintDebug assembleDebug` lulus **33 / 33 unit test PASS** & **0 lint error / 0 lint warning**.

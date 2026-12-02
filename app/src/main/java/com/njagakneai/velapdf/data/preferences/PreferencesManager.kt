@@ -100,6 +100,17 @@ class PreferencesManager @Inject constructor(
         }
     }
 
+    // Last Seen Version Code for 1x What's New dialog
+    val lastSeenVersionCode: Flow<Int> = dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.LAST_SEEN_VERSION_CODE] ?: 0
+    }
+
+    suspend fun setLastSeenVersionCode(versionCode: Int) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LAST_SEEN_VERSION_CODE] = versionCode
+        }
+    }
+
     // Clear all preferences
     suspend fun clearPreferences() {
         dataStore.edit { preferences ->
@@ -115,5 +126,6 @@ class PreferencesManager @Inject constructor(
         val PAGE_SIZE = stringPreferencesKey("page_size")
         val CUSTOM_PAGE_WIDTH = intPreferencesKey("custom_page_width")
         val CUSTOM_PAGE_HEIGHT = intPreferencesKey("custom_page_height")
+        val LAST_SEEN_VERSION_CODE = intPreferencesKey("last_seen_version_code")
     }
 }
