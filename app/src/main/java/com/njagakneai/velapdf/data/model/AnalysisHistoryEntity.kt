@@ -15,5 +15,9 @@ data class AnalysisHistoryEntity(
     val pageRangeLabel: String,
     val factsCount: Int,
     val sourceUri: String,
-    val timestamp: Long
+    val timestamp: Long,
+    val cleanedContentText: String = "",
+    val topKeywords: String = "",
+    val archiveCategory: String = "Lainnya",
+    val archivedUri: String = ""
 )

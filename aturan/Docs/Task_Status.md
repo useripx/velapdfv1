@@ -57,3 +57,13 @@
   - `release/VelaPDF-v1.6.0-debug.apk` (`76.877.045` bytes, SHA256 `F86768650003C5DE541045CBE7FD6072B67958960737917E37D7FF4383475B37`)
   - `release/VelaPDF-v1.6.0-release-unsigned.apk` (`68.282.231` bytes, SHA256 `CF976E50E287198C0AB0659B5076497E6CA0EE1F8375AB0CAD0B5C550A219EA0`)
 - **Catatan Upload GitHub Release:** `gh` CLI belum terpasang di mesin lokal sehingga tag `v1.6.0` di-push via `git`, dan file `.apk` dapat dilampirkan langsung ke GitHub Release `v1.6.0` via Web UI atau `gh release create` setelah instalasi `gh`.
+
+
+---
+
+## Update Status Tahap 05 (`feature/05_auto_archive_dan_content_search` — 02/12/2026)
+- **Status Proyek:** Implementasi **Tahap 05 SELESAI** (Pengarsipan Otomatis 6 Folder & Pencarian Berbasis Isi Room FTS4 sesuai [`handoff.md`](handoff/handoff.md)).
+- **Tugas 1 (Basis Pengetahuan 6 Kategori):** **DONE** — `document_ontology.json` & `production_rules.json` (`RULE_17..19` + prioritas anti-bentrok).
+- **Tugas 2 (`AutoArchiveManager` & `ArchiveCategoryMapper`):** **DONE** — Patuh *Scoped Storage* (`MediaStore.Files` API 29+ & `DIRECTORY_DOCUMENTS` API 26–28, tanpa `MANAGE_EXTERNAL_STORAGE`).
+- **Tugas 3 (`ContentSearchManager` & Room `@Fts4`):** **DONE** — `AppDatabase` v3 (`MIGRATION_2_3`), `AnalysisHistoryFtsEntity`, cuplikan kecocokan isi, & deteksi *Broken URI*.
+- **Tugas 4 (Integrasi Pipeline, UI, & Verifikasi):** **DONE** — `DocumentAnalysisRepository`, `DocumentSummaryScreen`, `AskVelaScreen`, **31/31 unit test PASS**, **0 lint error/warning**, & bukti emulator *Airplane Mode ON* di `aturan/Docs/Evidence/SS/valid/tahap5/`.

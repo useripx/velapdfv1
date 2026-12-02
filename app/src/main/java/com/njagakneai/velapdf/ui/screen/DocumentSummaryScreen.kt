@@ -192,6 +192,24 @@ fun DocumentSummaryScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        if (currentSummary.archiveCategory.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            val folderPath = currentSummary.archiveRelativePath.ifBlank {
+                                "Documents/VelaPDF/${currentSummary.archiveCategory}"
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                            ) {
+                                Text(
+                                    text = "Arsip Luring: $folderPath",
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                         if (currentSummary.totalOriginalWords > 0) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Surface(

@@ -1,6 +1,7 @@
 package com.njagakneai.velapdf.ui.screen
 
 import android.app.Activity
+import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DocumentScanner
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
@@ -104,6 +106,8 @@ fun AskVelaScreen(
     val inspectError by viewModel.inspectError.collectAsState()
     val analysisHistory by viewModel.analysisHistory.collectAsState()
     val filteredHistory by viewModel.filteredAnalysisHistory.collectAsState()
+    val contentSearchMatches by viewModel.contentSearchMatches.collectAsState()
+    val brokenUriAlertItem by viewModel.brokenUriAlertItem.collectAsState()
     val historySearchQuery by viewModel.historySearchQuery.collectAsState()
     val isSelectionMode by viewModel.isSelectionMode.collectAsState()
     val selectedHistoryIds by viewModel.selectedHistoryIds.collectAsState()
@@ -461,7 +465,7 @@ fun AskVelaScreen(
                         onValueChange = { viewModel.updateHistorySearchQuery(it) },
                         placeholder = {
                             Text(
-                                text = "Cari judul, topik, atau jenis...",
+                                text = "Cari isi teks, kata kunci, kategori, atau judul...",
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -568,7 +572,7 @@ fun AskVelaScreen(
                         }
                     }
                 }
-            } else if (filteredHistory.isEmpty()) {
+            } else if (filteredHistory.isEmpty() && contentSearchMatches.isEmpty()) {
                 item {
                     Card(
                         shape = RoundedCornerShape(14.dp),
@@ -601,13 +605,39 @@ fun AskVelaScreen(
                     }
                 }
             } else {
-                items(filteredHistory, key = { "hist-${it.id}" }) { itemEntity ->
+                val matchLookup = contentSearchMatches.associateBy { it.entity.id }
+                val displayedEntities = if (historySearchQuery.isNotBlank() && contentSearchMatches.isNotEmpty()) {
+                    contentSearchMatches.map { it.entity }
+                } else {
+                    filteredHistory
+                }
+                items(displayedEntities, key = { "hist-${it.id}" }) { itemEntity ->
                     val isSelected = itemEntity.id in selectedHistoryIds
+                    val searchMatch = matchLookup[itemEntity.id]
                     AnalysisHistoryCard(
                         entity = itemEntity,
+                        matchSnippet = if (historySearchQuery.isNotBlank()) searchMatch?.matchSnippet else null,
+                        matchReason = if (historySearchQuery.isNotBlank()) searchMatch?.matchReason else null,
                         isSelectionMode = isSelectionMode,
                         isSelected = isSelected,
                         onOpen = { viewModel.loadSavedAnalysis(itemEntity.id) },
+                        onOpenArchivedFile = {
+                            viewModel.checkAndOpenArchivedDocument(itemEntity) { validUri ->
+                                runCatching {
+                                    val openIntent = Intent(Intent.ACTION_VIEW).apply {
+                                        setDataAndType(validUri, "application/pdf")
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    context.startActivity(openIntent)
+                                }.onFailure {
+                                    Toast.makeText(
+                                        context,
+                                        "Tidak ada aplikasi penampil PDF untuk membuka berkas.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        },
                         onToggleSelect = { viewModel.toggleHistorySelection(itemEntity.id) },
                         onLongPress = { viewModel.enterSelectionModeWith(itemEntity.id) },
                         onDelete = { viewModel.deleteSavedAnalysis(itemEntity.id) }
@@ -615,6 +645,41 @@ fun AskVelaScreen(
                 }
             }
         }
+    }
+
+    brokenUriAlertItem?.let { brokenItem ->
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissBrokenUriAlert() },
+            title = {
+                Text(
+                    text = "Berkas Fisik Tidak Ditemukan",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    "Berkas \"${brokenItem.documentTitle}\" pada folder arsip ${brokenItem.archiveCategory} " +
+                        "tidak lagi tersedia (kemungkinan dipindahkan atau dihapus dari File Manager). " +
+                        "Apakah Anda ingin membersihkan entri indeks ini?"
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.removeBrokenHistoryEntry(brokenItem.id) },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) {
+                    Text("Bersihkan Indeks")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissBrokenUriAlert() }) {
+                    Text("Tutup")
+                }
+            }
+        )
     }
 
     if (showBulkDeleteConfirm && selectedHistoryIds.isNotEmpty()) {
@@ -916,9 +981,12 @@ private fun PdfPageRangeCard(
 @Composable
 private fun AnalysisHistoryCard(
     entity: AnalysisHistoryEntity,
+    matchSnippet: String? = null,
+    matchReason: String? = null,
     isSelectionMode: Boolean,
     isSelected: Boolean,
     onOpen: () -> Unit,
+    onOpenArchivedFile: () -> Unit,
     onToggleSelect: () -> Unit,
     onLongPress: () -> Unit,
     onDelete: () -> Unit
@@ -1001,10 +1069,36 @@ private fun AnalysisHistoryCard(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "Cakupan: ${entity.pageRangeLabel} • ${entity.factsCount} fakta SPO",
+                text = "Cakupan: ${entity.pageRangeLabel} • ${entity.factsCount} fakta SPO • Arsip: ${entity.archiveCategory}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary
             )
+            if (!matchSnippet.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(8.dp)) {
+                        if (!matchReason.isNullOrBlank()) {
+                            Text(
+                                text = matchReason,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Text(
+                            text = matchSnippet,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = entity.conclusionText,
@@ -1013,6 +1107,24 @@ private fun AnalysisHistoryCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
+            if (!isSelectionMode && (entity.archivedUri.isNotBlank() || entity.sourceUri.isNotBlank())) {
+                Spacer(modifier = Modifier.height(6.dp))
+                TextButton(
+                    onClick = onOpenArchivedFile,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.FolderOpen,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Buka Berkas Arsip",
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
         }
     }
 }

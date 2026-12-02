@@ -2,9 +2,13 @@ package com.njagakneai.velapdf.data.repository
 
 import android.content.Context
 import android.net.Uri
+import com.njagakneai.velapdf.data.archive.AutoArchiveManager
 import com.njagakneai.velapdf.data.database.AnalysisHistoryDao
 import com.njagakneai.velapdf.data.model.AnalysisHistoryEntity
 import com.njagakneai.velapdf.data.ocr.MlKitRepository
+import com.njagakneai.velapdf.data.search.ContentSearchManager
+import com.njagakneai.velapdf.data.search.ContentSearchMatch
+import com.njagakneai.velapdf.domain.archive.ArchiveCategoryMapper
 import com.njagakneai.velapdf.domain.inference.RuleInferenceEngine
 import com.njagakneai.velapdf.domain.model.DocumentMetadata
 import com.njagakneai.velapdf.domain.model.DocumentSummary
@@ -42,7 +46,9 @@ class DocumentAnalysisRepository @Inject constructor(
     private val ruleInferenceEngine: RuleInferenceEngine,
     private val factBasedSummarizer: FactBasedSummarizer,
     private val analysisHistoryDao: AnalysisHistoryDao,
-    private val summaryPdfExporter: SummaryPdfExporter
+    private val summaryPdfExporter: SummaryPdfExporter,
+    private val autoArchiveManager: AutoArchiveManager,
+    private val contentSearchManager: ContentSearchManager
 ) {
 
     private val loadMutex = Mutex()
@@ -220,7 +226,7 @@ class DocumentAnalysisRepository @Inject constructor(
                 facts = extractedFacts
             )
 
-            val summary = factBasedSummarizer.generateDocumentSummary(
+            val baseSummary = factBasedSummarizer.generateDocumentSummary(
                 metadata = metadata,
                 processedDoc = processedDoc,
                 extractedFacts = extractedFacts,
@@ -229,12 +235,39 @@ class DocumentAnalysisRepository @Inject constructor(
                 missingRequiredProperties = missingRequired
             )
 
+            val firedRuleIds = inferenceResult.inferenceTraces.map { it.firedRuleId }.toSet()
+            val textHint = processedDoc.sentences.take(8).joinToString(" ") { it.rawSentence }
+            val resolvedCategory = ArchiveCategoryMapper.resolveCategory(
+                detectedDocumentType = baseSummary.detectedDocumentType,
+                firedRuleIds = firedRuleIds,
+                textHint = textHint
+            )
+
+            val archiveResult = if (saveToHistory) {
+                autoArchiveManager.archiveDocument(
+                    sourceUriString = metadata.sourceUriString,
+                    originalFileName = metadata.fileName,
+                    category = resolvedCategory,
+                    mimeType = metadata.mimeType
+                )
+            } else {
+                null
+            }
+
+            val summary = baseSummary.copy(
+                archiveCategory = resolvedCategory.folderName,
+                archivedUri = archiveResult?.archivedUri.orEmpty(),
+                archiveRelativePath = archiveResult?.relativePath
+                    ?: "Documents/VelaPDF/${resolvedCategory.folderName}"
+            )
+
             _latestMetadata.value = metadata
             _latestOcrPages.value = pages
             _latestSummary.value = summary
 
             if (saveToHistory) {
-                saveSummaryToHistory(summary)
+                val cleanedFullText = processedDoc.sentences.joinToString("\n") { it.rawSentence }
+                saveSummaryToHistory(summary, cleanedFullText)
             }
 
             Result.success(summary)
@@ -243,7 +276,10 @@ class DocumentAnalysisRepository @Inject constructor(
         }
     }
 
-    suspend fun saveSummaryToHistory(summary: DocumentSummary): Long = withContext(Dispatchers.IO) {
+    suspend fun saveSummaryToHistory(
+        summary: DocumentSummary,
+        cleanedContentText: String = ""
+    ): Long = withContext(Dispatchers.IO) {
         val bulletText = if (summary.keyPoints.isEmpty()) {
             summary.conclusionParagraph
         } else {
@@ -263,10 +299,22 @@ class DocumentAnalysisRepository @Inject constructor(
             pageRangeLabel = summary.metadata.pageRangeLabel,
             factsCount = summary.extractedSpoFacts.size,
             sourceUri = summary.metadata.sourceUriString,
-            timestamp = System.currentTimeMillis()
+            timestamp = System.currentTimeMillis(),
+            cleanedContentText = cleanedContentText.take(25_000),
+            topKeywords = summary.topKeywords.joinToString(", "),
+            archiveCategory = summary.archiveCategory,
+            archivedUri = summary.archivedUri
         )
         analysisHistoryDao.insertAnalysis(entity)
     }
+
+    suspend fun searchHistoryByContent(
+        query: String,
+        fallbackHistory: List<AnalysisHistoryEntity>
+    ): List<ContentSearchMatch> = contentSearchManager.search(query, fallbackHistory)
+
+    suspend fun isArchivedFileAccessible(uriString: String): Boolean =
+        contentSearchManager.isUriAccessible(uriString)
 
     suspend fun loadSavedSummary(historyId: Int): Result<DocumentSummary> = withContext(Dispatchers.IO) {
         val entity = analysisHistoryDao.getAnalysisById(historyId)
@@ -291,7 +339,7 @@ class DocumentAnalysisRepository @Inject constructor(
             metadata = metadata,
             detectedDocumentType = entity.documentType,
             dominantTopic = entity.dominantTopic,
-            topKeywords = emptyList(),
+            topKeywords = entity.topKeywords.split(",").map { it.trim() }.filter { it.isNotBlank() },
             documentIssuer = "Tersimpan dari Riwayat",
             documentDate = "-",
             coreSubjectTitle = entity.dominantTopic,
@@ -312,7 +360,10 @@ class DocumentAnalysisRepository @Inject constructor(
             ),
             totalOriginalWords = 0,
             summaryWordsCount = entity.conclusionText.split(" ").size,
-            compressionRatioPercentage = 0.0
+            compressionRatioPercentage = 0.0,
+            archiveCategory = entity.archiveCategory,
+            archivedUri = entity.archivedUri,
+            archiveRelativePath = "Documents/VelaPDF/${entity.archiveCategory}"
         )
         _latestSummary.value = restoredSummary
         _latestMetadata.value = metadata

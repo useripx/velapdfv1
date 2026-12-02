@@ -50,7 +50,10 @@
       "SuratEdaran",
       "PedomanSOP",
       "PeraturanRegulasi",
-      "LaporanResmi"
+      "LaporanResmi",
+      "EvaluasiAsesmen",
+      "IdentitasSertifikat",
+      "PerangkatPembelajaran"
     ],
     "publicationClassNames": [
       "ArtikelJurnalIlmiah",
@@ -303,6 +306,63 @@
           "name": "pokokBahasan",
           "dataType": "STRING",
           "domainClass": "DokumenInformatifUmum",
+          "rangeClass": "String",
+          "isRequired": false
+        }
+      ]
+    },
+    {
+      "classId": "CLS_PERANGKAT_PEMBELAJARAN",
+      "className": "PerangkatPembelajaran",
+      "parentClass": null,
+      "description": "Dokumen perangkat pembelajaran sekolah/kampus seperti RPP, modul ajar, silabus, ATP, atau bahan ajar terstruktur.",
+      "lexicalKeywords": [
+        "rpp", "modul ajar", "silabus", "alur tujuan pembelajaran", "atp",
+        "capaian pembelajaran", "rencana pelaksanaan pembelajaran", "bahan ajar", "kurikulum merdeka"
+      ],
+      "properties": [
+        {
+          "name": "pokokBahasan",
+          "dataType": "STRING",
+          "domainClass": "PerangkatPembelajaran",
+          "rangeClass": "String",
+          "isRequired": false
+        }
+      ]
+    },
+    {
+      "classId": "CLS_EVALUASI_ASESMEN",
+      "className": "EvaluasiAsesmen",
+      "parentClass": null,
+      "description": "Dokumen evaluasi belajar dan asesmen seperti soal ujian, kisi-kisi, rubrik penilaian, rekap nilai, atau rapor/asesmen.",
+      "lexicalKeywords": [
+        "soal ujian", "kisi-kisi", "rubrik penilaian", "rekap nilai", "hasil asesmen",
+        "asesmen formatif", "asesmen sumatif", "ujian akhir", "lembar penilaian", "nilai akhir"
+      ],
+      "properties": [
+        {
+          "name": "pokokBahasan",
+          "dataType": "STRING",
+          "domainClass": "EvaluasiAsesmen",
+          "rangeClass": "String",
+          "isRequired": false
+        }
+      ]
+    },
+    {
+      "classId": "CLS_IDENTITAS_SERTIFIKAT",
+      "className": "IdentitasSertifikat",
+      "parentClass": null,
+      "description": "Dokumen identitas kependudukan dan sertifikasi resmi seperti KTP, Kartu Keluarga, ijazah, piagam, atau sertifikat pelatihan.",
+      "lexicalKeywords": [
+        "kartu tanda penduduk", "nik", "kartu keluarga", "ijazah", "sertifikat pelatihan",
+        "sertifikat pendidik", "piagam penghargaan", "surat tanda tamat belajar", "transkrip resmi"
+      ],
+      "properties": [
+        {
+          "name": "nomorDokumen",
+          "dataType": "STRING",
+          "domainClass": "IdentitasSertifikat",
           "rangeClass": "String",
           "isRequired": false
         }
