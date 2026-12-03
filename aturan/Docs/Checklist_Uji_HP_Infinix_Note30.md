@@ -48,9 +48,9 @@ Jalankan pengujian berikut **dalam kondisi Airplane Mode ON** di **Infinix Note 
 ### 4. Verifikasi Mutu Hasil AI di `DocumentSummaryScreen`
 
 - [X]  **Kategori Dokumen:** Label kategori sesuai isi (mis. `Surat Keputusan (SK)`, `Artikel / Jurnal Ilmiah`, `Buku Ajar / Referensi Teknis`).
-- [ ]  **Pemisahan Jelas (Celah D):** Ada Kartu **"Ringkasan Isi Dokumen (*Document Summarization*)"**, Kartu **"Ringkasan Perwakilan Halaman / Bagian"** lengkap label `Hal. X`, dan Kartu terpisah **"Poin Penting Berbasis Aturan (*Rule-Based Key Points*)"**.
-- [ ]  **Accordion Teknis (Celah A & C):** Buka **`Fakta Semantik SPO & Ontologi`** dan **`Jejak Rule-Based Inference`**: pastikan tampak pola `[Subjek] predikat -> objek [Kelas.Properti]` serta aturan `RULE_XX` yang menembak.
-- [ ]  *(Opsional tapi disarankan — Uji Celah B Negasi)*: Pindai/ketik kalimat *"Pihak terkait tidak wajib mengumpulkan laporan."* di Edit OCR $\rightarrow$ pastikan **"tidak wajib"** tidak berubah menjadi kewajiban positif.
+- [X]  **Pemisahan Jelas (Celah D):** Ada Kartu **"Ringkasan Isi Dokumen (*Document Summarization*)"**, Kartu **"Ringkasan Perwakilan Halaman / Bagian"** lengkap label `Hal. X`, dan Kartu terpisah **"Poin Penting Berbasis Aturan (*Rule-Based Key Points*)"**.
+- [X]  **Accordion Teknis (Celah A & C):** Buka **`Fakta Semantik SPO & Ontologi`** dan **`Jejak Rule-Based Inference`**: pastikan tampak pola `[Subjek] predikat -> objek [Kelas.Properti]` serta aturan `RULE_XX` yang menembak.
+- [X]  *(Opsional tapi disarankan — Uji Celah B Negasi)*: Pindai/ketik kalimat *"Pihak terkait tidak wajib mengumpulkan laporan."* di Edit OCR $\rightarrow$ pastikan **"tidak wajib"** tidak berubah menjadi kewajiban positif.
 - [X]  **Salin, Bagikan & Ekspor PDF:** Ketuk **`Salin Teks`**, lalu ketuk **`Ekspor Ringkasan ke PDF`** $\rightarrow$ ketuk **`Buka PDF`** dan pastikan berkas PDF hasil ekspor bisa dibuka rapi oleh penampil PDF di Infinix Note 30 tanpa error.
 
 ### 5. Uji Pencarian & Hapus Massal Riwayat (`ASK Vela`)
@@ -59,7 +59,7 @@ Jalankan pengujian berikut **dalam kondisi Airplane Mode ON** di **Infinix Note 
 - [X]  Ketik kata kunci (misal judul, topik, atau kategori seperti `"Keputusan"` / `"Ontologi"`) di kotak pencarian $\rightarrow$ daftar tersaring seketika $\rightarrow$ ketuk **`X`** untuk mengembalikan semua daftar.
 - [X]  Ketuk salah satu riwayat lama $\rightarrow$ pastikan hasilnya terbuka ulang dengan cepat tanpa memindai OCR ulang.
 - [X]  Ketuk **`Tandai`** $\rightarrow$ centang beberapa kartu (uji juga tombol **`Pilih Semua`**) $\rightarrow$ ketuk **`Hapus (N)`** $\rightarrow$ tekan **`Hapus`** pada dialog konfirmasi.
-- [ ]  Tutup paksa (*swipe up* dari Recent Apps) lalu buka kembali aplikasi **VelaPDF** $\rightarrow$ pastikan riwayat yang dihapus tetap hilang, riwayat lain aman, dan berkas PDF asli di penyimpanan HP tetap utuh.
+- [X]  Tutup paksa (*swipe up* dari Recent Apps) lalu buka kembali aplikasi **VelaPDF** $\rightarrow$ pastikan riwayat yang dihapus tetap hilang, riwayat lain aman, dan berkas PDF asli di penyimpanan HP tetap utuh.
 
 ---
 
@@ -68,7 +68,7 @@ Jalankan pengujian berikut **dalam kondisi Airplane Mode ON** di **Infinix Note 
 Setelah memasang [`app-debug.apk`](../../app/build/outputs/apk/debug/app-debug.apk) hasil Tahap 03 dalam **Airplane Mode ON**, pastikan 5 hal baru ini terlihat langsung di **Infinix Note 30**:
 
 - [X]  **Kontras UI `AskVelaScreen` & `DocumentSummaryScreen` (`[OBS-UI-001]`):** Ikon putih pada tombol `Unggah Berkas PDF` / `Pindai Kamera` / `Pilih Gambar` tampak jelas, pill progress `"Analisis AI 100% Luring"` terbaca terang, serta hint `"Cari judul, topik, atau jenis..."` tidak terpotong.
-- [ ]  **Kecepatan & Akurasi Nomor Surat PDF Digital (`Paket 1B`):** Saat menganalisis `SK-01_Surat_Keputusan_Rektor.pdf`, hasil terbuka sekejap (`< 1` detik) dan nomor surat `112/SK/UNP-KD/X/2026` utuh sempurna tanpa hilang garis miring.
+- [X]  **Kecepatan & Akurasi Nomor Surat PDF Digital (`Paket 1B`):** Saat menganalisis `SK-01_Surat_Keputusan_Rektor.pdf`, hasil terbuka sekejap (`< 1` detik) dan nomor surat `112/SK/UNP-KD/X/2026` utuh sempurna tanpa hilang garis miring.
 - [X]  **Pemadatan Surat Pendek (`[OBS-NLP-001]`):** Pada `SK-01`, pill biru menampilkan `Pemadatan Teks` positif (`~49%`, bukan `0.0%`).
 - [X]  **PDF Campuran Scan + Teks (`Roadmap.pdf`):** Tetap terbaca mulus dari awal hingga akhir (teks digital via `iText7` + halaman diagram/gambar via ML Kit OCR).
 - [X]  **Kamera Fisik Nyata (`Pindai Kamera` di pencahayaan ruang & kertas sungguhan):** Uji memfoto 1–2 halaman buku cetak / surat kampus langsung, pastikan fitur pemotongan sudut otomatis ML Kit Document Scanner + pembersihan baris terpenggal (`-`) + layar **"Edit OCR"** berjalan nyaman.

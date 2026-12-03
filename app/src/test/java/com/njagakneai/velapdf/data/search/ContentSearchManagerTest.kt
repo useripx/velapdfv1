@@ -1,6 +1,7 @@
 package com.njagakneai.velapdf.data.search
 
 import com.njagakneai.velapdf.data.model.AnalysisHistoryEntity
+import com.njagakneai.velapdf.domain.archive.ArchiveCategory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,5 +59,55 @@ class ContentSearchManagerTest {
         val (snippet, reason) = ContentSearchManager.extractMatchSnippet(hits.first(), "Laporan kelas")
         assertEquals("Cocok pada isi dokumen", reason)
         assertTrue(snippet.contains("Laporan kelas"))
+    }
+
+    @Test
+    fun `finds sertifikat and ktp by content even with generic scan filenames and filters folder`() {
+        val docs = listOf(
+            sampleEntity(
+                id = 10,
+                title = "Scan_20261203_001.pdf",
+                content = "Sertifikat Pelatihan Guru Penggerak Angkatan IX Tahun 2026.",
+                category = "Identitas_dan_Sertifikat",
+                documentType = "Dokumen Identitas / Sertifikat",
+                topKeywords = "pelatihan, guru"
+            ),
+            sampleEntity(
+                id = 11,
+                title = "Dokumen_099.pdf",
+                content = "Kartu Tanda Penduduk (KTP) Provinsi Sumatera Barat.",
+                category = "Identitas_dan_Sertifikat",
+                documentType = "Dokumen Identitas (KTP)",
+                topKeywords = "penduduk, sumatera"
+            ),
+            sampleEntity(
+                id = 12,
+                title = "Surat_002.pdf",
+                content = "Laporan kegiatan upacara bendera.",
+                category = "Laporan_Kegiatan",
+                documentType = "Laporan Kegiatan",
+                topKeywords = "upacara, bendera"
+            )
+        )
+
+        val sertifikatHits = ContentSearchManager.filterFallback(docs, "sertifikat")
+        assertTrue(sertifikatHits.any { it.id == 10 })
+        assertTrue(sertifikatHits.none { it.id == 12 })
+        val sertifikatContentHit = sertifikatHits.first { it.id == 10 }
+        assertEquals("Scan_20261203_001.pdf", sertifikatContentHit.documentTitle)
+        assertEquals(
+            "Cocok pada isi dokumen",
+            ContentSearchManager.extractMatchSnippet(sertifikatContentHit, "sertifikat").second
+        )
+
+        val ktpHits = ContentSearchManager.filterFallback(docs, "ktp")
+        assertEquals(1, ktpHits.size)
+        assertEquals("Dokumen_099.pdf", ktpHits.first().documentTitle)
+
+        val folderFiltered = ContentSearchManager.filterByCategory(
+            docs,
+            ArchiveCategory.IDENTITAS_DAN_SERTIFIKAT
+        )
+        assertEquals(2, folderFiltered.size)
     }
 }
