@@ -83,3 +83,4 @@
 - **Status Proyek:** Implementasi **Tahap 07 SELESAI** & dirilis ke **`v1.9.0` (`versionCode = 9`)** — Menu & Layar Khusus Pencarian File Berbasis Isi (*Content-Based File Search*).
 - **Komponen:** `ArchiveSearchScreen.kt`, `ArchiveSearchViewModel.kt`, `ContentSearchManager.kt` (`filterByCategory`), `DocumentAnalysisRepository.kt`, `DashboardScreen.kt` (ikon Search, kartu aktif *Cari File & Arsip Cerdas*, tab `Cari File`), dan `NavGraph.kt` (`Screen.ArchiveSearch`).
 - **Verifikasi:** **34 / 34 unit test PASS** (termasuk uji pencarian isi `"sertifikat"` & `"ktp"` + filter folder di `ContentSearchManagerTest`), **0 lint error / 0 lint warning**, `assembleDebug` & `assembleRelease` sukses.
+- **Hotfix UI (`v1.9.1` / `versionCode = 10`):** Perapian label Bottom Navigation Bar (`"Cari File"` -> `"Cari"` dengan `softWrap = false` + `labelSmall`) agar sejajar rapi di tengah tanpa terpotong pada layar ponsel.
