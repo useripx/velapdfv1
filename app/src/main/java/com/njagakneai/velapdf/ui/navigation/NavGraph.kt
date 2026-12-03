@@ -116,6 +116,9 @@ fun AppNavigation(
                 onNavigateToAskVela = {
                     navController.navigate(Screen.AskVela.route)
                 },
+                onNavigateToArchiveSearch = {
+                    navController.navigate(Screen.ArchiveSearch.route)
+                },
                 onNavigateToOcrPreview = {
                     navController.navigate(Screen.OcrPreview.route)
                 },
@@ -265,6 +268,20 @@ fun AppNavigation(
         }
 
         composable(
+            route = Screen.ArchiveSearch.route,
+            enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300)) },
+            exitTransition = { fadeOut(animationSpec = tween(300)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(300)) },
+            popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300)) }
+        ) {
+            com.njagakneai.velapdf.ui.screen.ArchiveSearchScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToSummary = { navController.navigate(Screen.DocumentSummary.route) },
+                onNavigateToAskVela = { navController.navigate(Screen.AskVela.route) }
+            )
+        }
+
+        composable(
             route = Screen.OcrPreview.route,
             enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300)) },
             exitTransition = { fadeOut(animationSpec = tween(300)) },
@@ -342,6 +359,7 @@ sealed class Screen(val route: String) {
     object History : Screen("history")
     object Settings : Screen("settings")
     object AskVela : Screen("ask_vela")
+    object ArchiveSearch : Screen("archive_search")
     object OcrPreview : Screen("ocr_preview")
     object DocumentSummary : Screen("document_summary")
     object EditImage : Screen("edit_image/{imageUri}") {

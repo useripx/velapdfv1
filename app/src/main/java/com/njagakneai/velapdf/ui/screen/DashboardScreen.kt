@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.automirrored.filled.MergeType
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -74,6 +75,7 @@ fun DashboardScreen(
     onNavigateToEditImage: (Uri) -> Unit = {},
     onNavigateToAnalysisResult: () -> Unit = {},
     onNavigateToAskVela: () -> Unit = {},
+    onNavigateToArchiveSearch: () -> Unit = {},
     onNavigateToOcrPreview: () -> Unit = {},
     onNavigateToSuccess: (Uri) -> Unit = {},
     analysisViewModel: DocumentAnalysisViewModel = hiltViewModel(),
@@ -417,6 +419,13 @@ fun DashboardScreen(
                         }
                     },
                     actions = {
+                        IconButton(onClick = { onNavigateToArchiveSearch() }) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Cari File & Arsip",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                         IconButton(onClick = { onNavigateToHistory() }) {
                             Icon(
                                 imageVector = Icons.Default.History,
@@ -449,7 +458,7 @@ fun DashboardScreen(
                                 contentDescription = "Beranda"
                             )
                         },
-                        label = { Text("Beranda") }
+                        label = { Text("Beranda", maxLines = 1) }
                     )
                     NavigationBarItem(
                         selected = false,
@@ -460,7 +469,18 @@ fun DashboardScreen(
                                 contentDescription = "Scan"
                             )
                         },
-                        label = { Text("Scan") }
+                        label = { Text("Scan", maxLines = 1) }
+                    )
+                    NavigationBarItem(
+                        selected = false,
+                        onClick = onNavigateToArchiveSearch,
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Cari File"
+                            )
+                        },
+                        label = { Text("Cari File", maxLines = 1) }
                     )
                     NavigationBarItem(
                         selected = false,
@@ -471,7 +491,7 @@ fun DashboardScreen(
                                 contentDescription = "ASK Vela"
                             )
                         },
-                        label = { Text("ASK Vela") }
+                        label = { Text("ASK Vela", maxLines = 1) }
                     )
                     NavigationBarItem(
                         selected = false,
@@ -482,7 +502,7 @@ fun DashboardScreen(
                                 contentDescription = "Settings"
                             )
                         },
-                        label = { Text("Settings") }
+                        label = { Text("Settings", maxLines = 1) }
                     )
                 }
             }
@@ -739,6 +759,17 @@ fun DashboardScreen(
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
+
+                // Fitur Utama: Cari File & Arsip Cerdas (Isi Dokumen)
+                ComingSoonCard(
+                    title = "Cari File & Arsip Cerdas (Isi Dokumen)",
+                    description = "Cari berkas berdasarkan isi teks (mis. sertifikat, KTP, SK) di 6 folder arsip Documents/VelaPDF/, lalu buka file langsung secara offline.",
+                    icon = Icons.Default.Search,
+                    badgeText = "FTS4 LURING",
+                    isActiveFeature = true,
+                    onClick = onNavigateToArchiveSearch
+                )
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // Fitur Utama: ASK Vela & Pindai Ringkas Offline
                 ComingSoonCard(
