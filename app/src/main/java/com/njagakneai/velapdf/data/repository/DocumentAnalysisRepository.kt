@@ -8,6 +8,7 @@ import com.njagakneai.velapdf.data.model.AnalysisHistoryEntity
 import com.njagakneai.velapdf.data.ocr.MlKitRepository
 import com.njagakneai.velapdf.data.search.ContentSearchManager
 import com.njagakneai.velapdf.data.search.ContentSearchMatch
+import com.njagakneai.velapdf.domain.archive.ArchiveCategory
 import com.njagakneai.velapdf.domain.archive.ArchiveCategoryMapper
 import com.njagakneai.velapdf.domain.inference.RuleInferenceEngine
 import com.njagakneai.velapdf.domain.model.DocumentMetadata
@@ -310,8 +311,9 @@ class DocumentAnalysisRepository @Inject constructor(
 
     suspend fun searchHistoryByContent(
         query: String,
-        fallbackHistory: List<AnalysisHistoryEntity>
-    ): List<ContentSearchMatch> = contentSearchManager.search(query, fallbackHistory)
+        fallbackHistory: List<AnalysisHistoryEntity>,
+        categoryFilter: ArchiveCategory? = null
+    ): List<ContentSearchMatch> = contentSearchManager.search(query, fallbackHistory, categoryFilter)
 
     suspend fun isArchivedFileAccessible(uriString: String): Boolean =
         contentSearchManager.isUriAccessible(uriString)

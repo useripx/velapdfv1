@@ -75,3 +75,11 @@
 - **Status Proyek:** Implementasi **Tahap 06 SELESAI** (Pop-up *What's New* 1× setelah update & Menu *Changelog* di Pengaturan).
 - **Komponen:** `AppChangelogProvider.kt`, `PreferencesManager.kt` (`LAST_SEEN_VERSION_CODE`), `SettingsViewModel.kt`, `WhatsNewDialog.kt`, `DashboardScreen.kt`, `SettingsScreen.kt`.
 - **Verifikasi:** **33 / 33 unit test PASS** (termasuk `AppChangelogProviderTest`), **0 lint error / 0 lint warning**, `assembleDebug` sukses. *(Uji emulator dilewati karena ruang disk C: penuh saat reboot AVD; siap diuji langsung di HP fisik.)*
+
+
+---
+
+## Update Status Tahap 07 (`feature/07_pencarian_arsip_berbasis_isi` — 03/12/2026)
+- **Status Proyek:** Implementasi **Tahap 07 SELESAI** & dirilis ke **`v1.9.0` (`versionCode = 9`)** — Menu & Layar Khusus Pencarian File Berbasis Isi (*Content-Based File Search*).
+- **Komponen:** `ArchiveSearchScreen.kt`, `ArchiveSearchViewModel.kt`, `ContentSearchManager.kt` (`filterByCategory`), `DocumentAnalysisRepository.kt`, `DashboardScreen.kt` (ikon Search, kartu aktif *Cari File & Arsip Cerdas*, tab `Cari File`), dan `NavGraph.kt` (`Screen.ArchiveSearch`).
+- **Verifikasi:** **34 / 34 unit test PASS** (termasuk uji pencarian isi `"sertifikat"` & `"ktp"` + filter folder di `ContentSearchManagerTest`), **0 lint error / 0 lint warning**, `assembleDebug` & `assembleRelease` sukses.

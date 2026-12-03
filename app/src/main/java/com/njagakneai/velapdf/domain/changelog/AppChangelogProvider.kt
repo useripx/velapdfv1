@@ -19,6 +19,17 @@ object AppChangelogProvider {
 
     val entries: List<ReleaseChangelogEntry> = listOf(
         ReleaseChangelogEntry(
+            versionCode = 9,
+            versionName = "1.9.0",
+            title = "Menu & Layar Khusus Cari File Berbasis Isi (FTS4)",
+            releaseDate = "03 Desember 2026",
+            highlights = listOf(
+                "Menu & Layar Khusus Cari File & Arsip: Hadir tab 'Cari File', ikon kaca pembesar di Beranda, dan kartu fitur utama untuk langsung mencari berkas berdasarkan isi dokumen (cth: sertifikat, KTP, SK), bukan sekadar nama file.",
+                "Filter 6 Folder Arsip Scoped Storage: Saring cepat dokumen di Documents/VelaPDF/<Kategori>/ lengkap dengan jumlah berkas per folder.",
+                "Aksi File-First: Ketuk kartu atau tombol 'Buka File' untuk langsung membuka berkas PDF (dengan deteksi Broken URI), atau 'Lihat Ringkasan' untuk membuka detail NLP."
+            )
+        ),
+        ReleaseChangelogEntry(
             versionCode = 8,
             versionName = "1.8.0",
             title = "Pengarsipan Otomatis, Pencarian Isi FTS4 & What's New",

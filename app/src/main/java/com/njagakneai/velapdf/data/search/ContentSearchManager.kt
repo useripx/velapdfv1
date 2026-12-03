@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.njagakneai.velapdf.data.database.AnalysisHistoryDao
 import com.njagakneai.velapdf.data.model.AnalysisHistoryEntity
+import com.njagakneai.velapdf.domain.archive.ArchiveCategory
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,11 +30,12 @@ class ContentSearchManager @Inject constructor(
 
     suspend fun search(
         rawQuery: String,
-        fallbackHistory: List<AnalysisHistoryEntity> = emptyList()
+        fallbackHistory: List<AnalysisHistoryEntity> = emptyList(),
+        categoryFilter: ArchiveCategory? = null
     ): List<ContentSearchMatch> = withContext(Dispatchers.IO) {
         val trimmed = rawQuery.trim()
         if (trimmed.isBlank()) {
-            return@withContext fallbackHistory.map { entity ->
+            return@withContext filterByCategory(fallbackHistory, categoryFilter).map { entity ->
                 ContentSearchMatch(
                     entity = entity,
                     matchSnippet = entity.conclusionText.ifBlank { entity.summaryText }.take(160),
@@ -50,7 +52,7 @@ class ContentSearchManager @Inject constructor(
             filterFallback(fallbackHistory, trimmed)
         }
 
-        matchedEntities.map { entity ->
+        filterByCategory(matchedEntities, categoryFilter).map { entity ->
             val (snippet, reason) = extractMatchSnippet(entity, trimmed)
             ContentSearchMatch(
                 entity = entity,
@@ -82,6 +84,16 @@ class ContentSearchManager @Inject constructor(
     }
 
     companion object {
+        internal fun filterByCategory(
+            entities: List<AnalysisHistoryEntity>,
+            categoryFilter: ArchiveCategory?
+        ): List<AnalysisHistoryEntity> {
+            if (categoryFilter == null) return entities
+            return entities.filter { entity ->
+                ArchiveCategory.fromFolderName(entity.archiveCategory) == categoryFilter
+            }
+        }
+
         internal fun buildFtsQuery(rawQuery: String): String {
             val tokens = rawQuery
                 .trim()
