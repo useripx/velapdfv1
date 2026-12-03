@@ -62,8 +62,11 @@ import com.njagakneai.velapdf.R
 import com.njagakneai.velapdf.ui.components.StoragePermissionDialog
 import com.njagakneai.velapdf.ui.components.WhatsNewDialog
 import com.njagakneai.velapdf.ui.viewmodel.SettingsViewModel
+import com.njagakneai.velapdf.utils.PdfPageBuilder
 import com.njagakneai.velapdf.utils.PermissionHelper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -79,6 +82,7 @@ fun DashboardScreen(
     onNavigateToArchiveSearch: () -> Unit = {},
     onNavigateToOcrPreview: () -> Unit = {},
     onNavigateToSuccess: (Uri) -> Unit = {},
+    onNavigateToPdfViewer: (Uri, Boolean) -> Unit = { _, _ -> },
     analysisViewModel: DocumentAnalysisViewModel = hiltViewModel(),
     settingsViewModel: SettingsViewModel = hiltViewModel()
 ) {
@@ -220,12 +224,14 @@ fun DashboardScreen(
                 Button(
                     onClick = {
                         val uris = scannedPageUris
+                        val pdfSource = scannedPdfUri
                         scannedPageUris = emptyList()
                         scannedPdfUri = null
                         analysisViewModel.analyzeImages(
                             imageUris = uris,
                             documentTitle = "Pindai_Kamera_${uris.size}_Halaman",
-                            previewOcrBeforeSummary = false
+                            previewOcrBeforeSummary = false,
+                            sourcePdfUri = pdfSource
                         )
                     }
                 ) {
@@ -233,20 +239,50 @@ fun DashboardScreen(
                 }
             },
             dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(
                         onClick = {
                             val uris = scannedPageUris
+                            val pdfSource = scannedPdfUri
                             scannedPageUris = emptyList()
                             scannedPdfUri = null
                             analysisViewModel.analyzeImages(
                                 imageUris = uris,
                                 documentTitle = "Pindai_Kamera_${uris.size}_Halaman",
-                                previewOcrBeforeSummary = true
+                                previewOcrBeforeSummary = true,
+                                sourcePdfUri = pdfSource
                             )
                         }
                     ) {
                         Text("Edit OCR")
+                    }
+                    TextButton(
+                        onClick = {
+                            val uris = scannedPageUris
+                            val targetPdf = scannedPdfUri
+                            scannedPageUris = emptyList()
+                            scannedPdfUri = null
+                            if (targetPdf != null) {
+                                onNavigateToPdfViewer(targetPdf, true)
+                            } else {
+                                scope.launch {
+                                    val tempPdf = withContext(Dispatchers.IO) {
+                                        PdfPageBuilder.createTempPdfFromImageUris(
+                                            context = context,
+                                            imageUris = uris,
+                                            prefix = "Pindai_Kamera_${uris.size}_Halaman"
+                                        )
+                                    }
+                                    if (tempPdf != null) {
+                                        onNavigateToPdfViewer(tempPdf, true)
+                                    } else if (uris.firstOrNull() != null) {
+                                        onNavigateToEditImage(uris.first())
+                                    }
+                                }
+                            }
+                        }
+                    ) {
+                        Text("Edit PDF")
                     }
                     val targetPdf = scannedPdfUri
                     if (targetPdf != null) {
@@ -254,21 +290,10 @@ fun DashboardScreen(
                             onClick = {
                                 scannedPageUris = emptyList()
                                 scannedPdfUri = null
-                                onNavigateToSuccess(targetPdf)
+                                onNavigateToPdfViewer(targetPdf, false)
                             }
                         ) {
                             Text("Buka PDF")
-                        }
-                    } else if (scannedPageUris.firstOrNull() != null) {
-                        TextButton(
-                            onClick = {
-                                val firstUri = scannedPageUris.first()
-                                scannedPageUris = emptyList()
-                                scannedPdfUri = null
-                                onNavigateToEditImage(firstUri)
-                            }
-                        ) {
-                            Text("Edit Gambar")
                         }
                     }
                 }

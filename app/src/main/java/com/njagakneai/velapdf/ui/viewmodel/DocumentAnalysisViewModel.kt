@@ -193,14 +193,15 @@ class DocumentAnalysisViewModel @Inject constructor(
     fun analyzeImages(
         imageUris: List<Uri>,
         documentTitle: String,
-        previewOcrBeforeSummary: Boolean = false
+        previewOcrBeforeSummary: Boolean = false,
+        sourcePdfUri: Uri? = null
     ) {
         if (imageUris.isEmpty()) {
             _taskState.value = AnalysisTaskState.Error("Pilih minimal satu gambar terlebih dahulu.")
             return
         }
         lastRetryAction = {
-            analyzeImages(imageUris, documentTitle, previewOcrBeforeSummary)
+            analyzeImages(imageUris, documentTitle, previewOcrBeforeSummary, sourcePdfUri)
         }
         viewModelScope.launch {
             _taskState.value = AnalysisTaskState.ExtractingOcr(
@@ -212,6 +213,7 @@ class DocumentAnalysisViewModel @Inject constructor(
             val ocrResult = repository.extractPagesFromImages(
                 imageUris = imageUris,
                 documentTitle = documentTitle,
+                sourceUriString = sourcePdfUri?.toString().orEmpty(),
                 onProgress = { current, total ->
                     _taskState.value = AnalysisTaskState.ExtractingOcr(
                         currentPage = current,

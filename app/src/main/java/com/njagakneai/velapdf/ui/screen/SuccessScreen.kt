@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -14,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,7 +31,8 @@ import com.njagakneai.velapdf.utils.FileUriHelper
 @Composable
 fun SuccessScreen(
     pdfUriString: String,
-    onBackToDashboard: () -> Unit
+    onBackToDashboard: () -> Unit,
+    onOpenBuiltInPdfViewer: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val uri = Uri.parse(pdfUriString)
@@ -59,6 +62,10 @@ fun SuccessScreen(
             
             Button(
                 onClick = {
+                    if (isPdf && onOpenBuiltInPdfViewer != null) {
+                        onOpenBuiltInPdfViewer(pdfUriString)
+                        return@Button
+                    }
                     val mimeType = when {
                         isZip -> "application/zip"
                         isPdf -> "application/pdf"
@@ -134,12 +141,17 @@ fun SuccessScreen(
             }
             
             Spacer(modifier = Modifier.height(24.dp))
-            
-            Button(
+
+            OutlinedButton(
                 onClick = onBackToDashboard,
-                colors = ButtonDefaults.outlinedButtonColors(),
+                modifier = Modifier.fillMaxWidth(0.7f),
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
             ) {
-                Text("Kembali ke Beranda")
+                Text(
+                    text = "Kembali ke Beranda",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }

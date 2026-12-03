@@ -20,6 +20,7 @@ import com.njagakneai.velapdf.domain.nlp.NlpTextPreprocessor
 import com.njagakneai.velapdf.domain.ontology.OntologyLoader
 import com.njagakneai.velapdf.domain.summary.FactBasedSummarizer
 import com.njagakneai.velapdf.utils.FileUriHelper
+import com.njagakneai.velapdf.utils.PdfPageBuilder
 import com.njagakneai.velapdf.utils.SummaryPdfExporter
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -96,13 +97,24 @@ class DocumentAnalysisRepository @Inject constructor(
         val ocrResult = mlKitRepository.extractPagesFromImageUris(imageUris, onProgress)
         return ocrResult.mapCatching { pages ->
             val cleanTitle = documentTitle.ifBlank { "Pindai_Dokumen_${pages.size}_Hal" }
+            val resolvedPdfUri = sourceUriString.ifBlank {
+                withContext(Dispatchers.IO) {
+                    PdfPageBuilder.createTempPdfFromImageUris(
+                        context = context,
+                        imageUris = imageUris,
+                        prefix = cleanTitle
+                    )?.toString()
+                }.orEmpty()
+            }
+            val finalSourceUri = resolvedPdfUri.ifBlank { imageUris.first().toString() }
+            val finalMime = if (resolvedPdfUri.isNotBlank()) "application/pdf" else "image/*"
             val metadata = DocumentMetadata(
                 documentId = UUID.randomUUID().toString(),
                 fileName = cleanTitle,
-                sourceUriString = sourceUriString.ifBlank { imageUris.first().toString() },
+                sourceUriString = finalSourceUri,
                 pageRangeLabel = if (pages.size == 1) "Hal. 1" else "Hal. 1 - ${pages.size}",
                 pageCount = pages.size,
-                mimeType = "image/*"
+                mimeType = finalMime
             )
             _latestMetadata.value = metadata
             _latestOcrPages.value = pages
