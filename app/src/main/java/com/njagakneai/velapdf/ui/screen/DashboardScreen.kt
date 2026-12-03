@@ -53,6 +53,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -458,7 +459,15 @@ fun DashboardScreen(
                                 contentDescription = "Beranda"
                             )
                         },
-                        label = { Text("Beranda", maxLines = 1) }
+                        label = {
+                            Text(
+                                text = "Beranda",
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
                     )
                     NavigationBarItem(
                         selected = false,
@@ -469,7 +478,15 @@ fun DashboardScreen(
                                 contentDescription = "Scan"
                             )
                         },
-                        label = { Text("Scan", maxLines = 1) }
+                        label = {
+                            Text(
+                                text = "Scan",
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
                     )
                     NavigationBarItem(
                         selected = false,
@@ -480,7 +497,15 @@ fun DashboardScreen(
                                 contentDescription = "Cari File"
                             )
                         },
-                        label = { Text("Cari File", maxLines = 1) }
+                        label = {
+                            Text(
+                                text = "Cari",
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
                     )
                     NavigationBarItem(
                         selected = false,
@@ -491,7 +516,15 @@ fun DashboardScreen(
                                 contentDescription = "ASK Vela"
                             )
                         },
-                        label = { Text("ASK Vela", maxLines = 1) }
+                        label = {
+                            Text(
+                                text = "ASK Vela",
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
                     )
                     NavigationBarItem(
                         selected = false,
@@ -502,7 +535,15 @@ fun DashboardScreen(
                                 contentDescription = "Settings"
                             )
                         },
-                        label = { Text("Settings", maxLines = 1) }
+                        label = {
+                            Text(
+                                text = "Settings",
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
                     )
                 }
             }

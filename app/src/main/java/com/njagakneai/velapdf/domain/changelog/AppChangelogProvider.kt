@@ -19,6 +19,15 @@ object AppChangelogProvider {
 
     val entries: List<ReleaseChangelogEntry> = listOf(
         ReleaseChangelogEntry(
+            versionCode = 10,
+            versionName = "1.9.1",
+            title = "Perataan Menu Bawah Beranda (Tab Cari)",
+            releaseDate = "03 Desember 2026",
+            highlights = listOf(
+                "Perapian Bottom Navigation Bar: Label tab 'Cari File' diringkas menjadi 'Cari' dengan gaya labelSmall satu baris agar sejajar rapi di tengah bersama tab Beranda, Scan, ASK Vela, dan Settings."
+            )
+        ),
+        ReleaseChangelogEntry(
             versionCode = 9,
             versionName = "1.9.0",
             title = "Menu & Layar Khusus Cari File Berbasis Isi (FTS4)",
