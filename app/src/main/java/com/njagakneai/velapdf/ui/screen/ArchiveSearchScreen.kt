@@ -64,7 +64,8 @@ fun ArchiveSearchScreen(
     viewModel: ArchiveSearchViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit = {},
     onNavigateToSummary: () -> Unit = {},
-    onNavigateToAskVela: () -> Unit = {}
+    onNavigateToAskVela: () -> Unit = {},
+    onOpenPdfViewer: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val allItems by viewModel.allArchivedItems.collectAsState()
@@ -75,24 +76,28 @@ fun ArchiveSearchScreen(
     val brokenUriAlertItem by viewModel.brokenUriAlertItem.collectAsState()
 
     val openUri: (Uri) -> Unit = { uri ->
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/pdf")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        try {
-            context.startActivity(intent)
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(
-                context,
-                "Tidak ada aplikasi penampil PDF yang terpasang.",
-                Toast.LENGTH_SHORT
-            ).show()
-        } catch (_: Exception) {
-            Toast.makeText(
-                context,
-                "Gagal membuka berkas arsip.",
-                Toast.LENGTH_SHORT
-            ).show()
+        if (onOpenPdfViewer != null) {
+            onOpenPdfViewer(uri.toString())
+        } else {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/pdf")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            try {
+                context.startActivity(intent)
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(
+                    context,
+                    "Tidak ada aplikasi penampil PDF yang terpasang.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } catch (_: Exception) {
+                Toast.makeText(
+                    context,
+                    "Gagal membuka berkas arsip.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 

@@ -84,3 +84,10 @@
 - **Komponen:** `ArchiveSearchScreen.kt`, `ArchiveSearchViewModel.kt`, `ContentSearchManager.kt` (`filterByCategory`), `DocumentAnalysisRepository.kt`, `DashboardScreen.kt` (ikon Search, kartu aktif *Cari File & Arsip Cerdas*, tab `Cari File`), dan `NavGraph.kt` (`Screen.ArchiveSearch`).
 - **Verifikasi:** **34 / 34 unit test PASS** (termasuk uji pencarian isi `"sertifikat"` & `"ktp"` + filter folder di `ContentSearchManagerTest`), **0 lint error / 0 lint warning**, `assembleDebug` & `assembleRelease` sukses.
 - **Hotfix UI (`v1.9.1` / `versionCode = 10`):** Perapian label Bottom Navigation Bar (`"Cari File"` -> `"Cari"` dengan `softWrap = false` + `labelSmall`) agar sejajar rapi di tengah tanpa terpotong pada layar ponsel.
+
+
+---
+
+## Update Status Tahap 08 (`v1.10.0` — 03/12/2026)
+- **Status Proyek:** Perbaikan UAT HP fisik + **PDF Viewer & Editor Bawaan (CamScanner-style)** SELESAI & dirilis ke **`v1.10.0` (`versionCode = 11`)**.
+- **Perbaikan:** (1) Kontras tombol `Kembali ke Beranda` di `SuccessScreen.kt`, (2) `PdfViewerEditorScreen` + `PdfViewerEditorViewModel` + tombol `Edit PDF` di sebelah `Edit OCR` di `DashboardScreen.kt`, (3) Fix bug arsip hasil scan kamera yang sebelumnya menyimpan JPEG berlabel PDF via `PdfPageBuilder` & `sourcePdfUri`, (4) Dukungan `SelectionContainer` untuk pilih/salin sebagian teks di `DocumentSummaryScreen.kt`.

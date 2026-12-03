@@ -124,6 +124,9 @@ fun AppNavigation(
                 },
                 onNavigateToSuccess = { pdfUri ->
                     navController.navigate(Screen.Success.createRoute(Uri.encode(pdfUri.toString())))
+                },
+                onNavigateToPdfViewer = { pdfUri, edit ->
+                    navController.navigate(Screen.PdfViewerEditor.createRoute(pdfUri.toString(), edit))
                 }
             )
         }
@@ -277,7 +280,10 @@ fun AppNavigation(
             com.njagakneai.velapdf.ui.screen.ArchiveSearchScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToSummary = { navController.navigate(Screen.DocumentSummary.route) },
-                onNavigateToAskVela = { navController.navigate(Screen.AskVela.route) }
+                onNavigateToAskVela = { navController.navigate(Screen.AskVela.route) },
+                onOpenPdfViewer = { pdfUri ->
+                    navController.navigate(Screen.PdfViewerEditor.createRoute(pdfUri, false))
+                }
             )
         }
 
@@ -342,6 +348,47 @@ fun AppNavigation(
                     navController.navigate(Screen.Dashboard.route) {
                         popUpTo(0) { inclusive = true }
                     }
+                },
+                onOpenBuiltInPdfViewer = { targetUri ->
+                    navController.navigate(Screen.PdfViewerEditor.createRoute(targetUri, false))
+                }
+            )
+        }
+
+        composable(
+            route = Screen.PdfViewerEditor.route,
+            arguments = listOf(
+                androidx.navigation.navArgument("uri") { type = androidx.navigation.NavType.StringType },
+                androidx.navigation.navArgument("edit") { type = androidx.navigation.NavType.BoolType }
+            ),
+            enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300)) },
+            exitTransition = { fadeOut(animationSpec = tween(300)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(300)) },
+            popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300)) }
+        ) { backStackEntry ->
+            val encodedUri = backStackEntry.arguments?.getString("uri") ?: ""
+            val decodedUri = Uri.decode(encodedUri)
+            val initialEdit = backStackEntry.arguments?.getBoolean("edit") ?: false
+            val editedPageId = backStackEntry.savedStateHandle.get<Long>("edited_page_id")
+            val updatedImageStr = backStackEntry.savedStateHandle.get<String>("updated_uri_new")
+            val updatedImageUri = updatedImageStr?.let { runCatching { Uri.parse(it) }.getOrNull() }
+
+            com.njagakneai.velapdf.ui.screen.PdfViewerEditorScreen(
+                pdfUriString = decodedUri,
+                initialEditMode = initialEdit,
+                editedPageId = editedPageId,
+                editedImageUri = updatedImageUri,
+                onConsumeImageEditResult = {
+                    backStackEntry.savedStateHandle.remove<Long>("edited_page_id")
+                    backStackEntry.savedStateHandle.remove<String>("updated_uri_new")
+                },
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToEditImage = { pageId, tempImageUri ->
+                    backStackEntry.savedStateHandle["edited_page_id"] = pageId
+                    navController.navigate(Screen.EditImage.createRoute(Uri.encode(tempImageUri.toString())))
+                },
+                onSavedSuccess = { savedPdfUri ->
+                    navController.navigate(Screen.Success.createRoute(Uri.encode(savedPdfUri.toString())))
                 }
             )
         }
@@ -367,5 +414,8 @@ sealed class Screen(val route: String) {
     }
     object Success : Screen("success/{uri}") {
         fun createRoute(uri: String) = "success/$uri"
+    }
+    object PdfViewerEditor : Screen("pdf_viewer_editor/{uri}/{edit}") {
+        fun createRoute(uri: String, edit: Boolean = false) = "pdf_viewer_editor/${Uri.encode(uri)}/$edit"
     }
 }

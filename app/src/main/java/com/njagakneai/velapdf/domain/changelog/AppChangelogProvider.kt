@@ -19,6 +19,18 @@ object AppChangelogProvider {
 
     val entries: List<ReleaseChangelogEntry> = listOf(
         ReleaseChangelogEntry(
+            versionCode = 11,
+            versionName = "1.10.0",
+            title = "PDF Viewer & Editor Bawaan (CamScanner-style) + Perbaikan UI",
+            releaseDate = "03 Desember 2026",
+            highlights = listOf(
+                "PDF Viewer & Editor Bawaan: Tambahan tombol 'Edit PDF' di sebelah 'Edit OCR' setelah scan untuk melihat, memperbesar, memutar 90°, memotong/filter ulang halaman, mengurutkan, menghapus, atau menambah halaman PDF secara 100% luring.",
+                "Perbaikan Error Buka PDF Hasil Scan: Arsip hasil pindai kamera kini selalu tersimpan sebagai berkas PDF valid dan dibuka langsung dengan PDF Viewer bawaan VelaPDF.",
+                "Salin Sebagian Teks Ringkasan: Teks di kotak Ringkasan Isi & Perwakilan Halaman kini dapat ditahan (long-press) untuk memilih dan menyalin sebagian teks.",
+                "Perbaikan Kontras Tombol 'Kembali ke Beranda': Tombol pada layar Konversi Berhasil kini tampil jelas di Light Mode maupun Dark Mode."
+            )
+        ),
+        ReleaseChangelogEntry(
             versionCode = 10,
             versionName = "1.9.1",
             title = "Perataan Menu Bawah Beranda (Tab Cari)",
