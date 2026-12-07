@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.filled.MergeType
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -49,8 +50,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -60,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.njagakneai.velapdf.data.model.HistoryEntity
+import com.njagakneai.velapdf.ui.components.RenameFileDialog
 import com.njagakneai.velapdf.ui.viewmodel.HistoryViewModel
 import com.njagakneai.velapdf.utils.FileShareHelper
 import java.text.SimpleDateFormat
@@ -78,6 +84,16 @@ fun HistoryScreen(
     val context = LocalContext.current
     val historyList by viewModel.historyList.collectAsState()
     val brokenItem by viewModel.brokenHistoryItem.collectAsState()
+    val isRenaming by viewModel.isRenaming.collectAsState()
+    val renameMessage by viewModel.renameMessage.collectAsState()
+    var itemToRename by remember { mutableStateOf<HistoryEntity?>(null) }
+
+    LaunchedEffect(renameMessage) {
+        renameMessage?.let { msg ->
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            viewModel.consumeRenameMessage()
+        }
+    }
 
     val openNonPdfFallback: (Uri, String) -> Unit = { safeUri, fileName ->
         val mimeType = when {
@@ -211,6 +227,7 @@ fun HistoryScreen(
                                 FileShareHelper.shareFile(context, safeUri)
                             }
                         },
+                        onRename = { itemToRename = item },
                         onDelete = { viewModel.deleteHistoryItem(item.id) }
                     )
                 }
@@ -252,6 +269,20 @@ fun HistoryScreen(
             }
         )
     }
+
+    itemToRename?.let { target ->
+        RenameFileDialog(
+            currentFileName = target.fileName,
+            title = "Ubah Nama File",
+            isProcessing = isRenaming,
+            onDismiss = { itemToRename = null },
+            onConfirm = { newName ->
+                viewModel.renameHistoryItem(target, newName) {
+                    itemToRename = null
+                }
+            }
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -265,6 +296,7 @@ fun HistoryItemCard(
     onPdfToImage: (() -> Unit)? = null,
     onAskVela: (() -> Unit)? = null,
     onShare: () -> Unit,
+    onRename: () -> Unit,
     onDelete: () -> Unit
 ) {
     val currentLocale = LocalLocale.current.platformLocale
@@ -308,6 +340,12 @@ fun HistoryItemCard(
                         text = "$dateString • $sizeKb KB",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = onRename) {
+                    Icon(
+                        imageVector = Icons.Default.DriveFileRenameOutline,
+                        contentDescription = "Ubah Nama"
                     )
                 }
                 IconButton(onClick = onShare) {

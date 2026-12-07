@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.njagakneai.velapdf.data.database.HistoryDao
 import com.njagakneai.velapdf.data.model.HistoryEntity
+import com.njagakneai.velapdf.data.repository.ScannedDocumentRepository
 import com.njagakneai.velapdf.utils.FileUriHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -22,7 +23,8 @@ import javax.inject.Inject
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val historyDao: HistoryDao
+    private val historyDao: HistoryDao,
+    private val scannedDocumentRepository: ScannedDocumentRepository
 ) : ViewModel() {
 
     val historyList: StateFlow<List<HistoryEntity>> = historyDao.getAllHistory()
@@ -30,6 +32,42 @@ class HistoryViewModel @Inject constructor(
 
     private val _brokenHistoryItem = MutableStateFlow<HistoryEntity?>(null)
     val brokenHistoryItem: StateFlow<HistoryEntity?> = _brokenHistoryItem.asStateFlow()
+
+    private val _isRenaming = MutableStateFlow(false)
+    val isRenaming: StateFlow<Boolean> = _isRenaming.asStateFlow()
+
+    private val _renameMessage = MutableStateFlow<String?>(null)
+    val renameMessage: StateFlow<String?> = _renameMessage.asStateFlow()
+
+    fun renameHistoryItem(
+        item: HistoryEntity,
+        newRawName: String,
+        onRenamed: () -> Unit = {}
+    ) {
+        if (_isRenaming.value) return
+        viewModelScope.launch {
+            _isRenaming.value = true
+            try {
+                scannedDocumentRepository.renameHistoryDocument(
+                    historyId = item.id,
+                    currentUriString = item.filePath,
+                    currentFileName = item.fileName,
+                    newRawName = newRawName
+                ).onSuccess { renamed ->
+                    _renameMessage.value = "Nama file diubah menjadi ${renamed.fileName}"
+                    onRenamed()
+                }.onFailure { err ->
+                    _renameMessage.value = err.message ?: "Gagal mengubah nama berkas."
+                }
+            } finally {
+                _isRenaming.value = false
+            }
+        }
+    }
+
+    fun consumeRenameMessage() {
+        _renameMessage.value = null
+    }
 
     fun checkAndOpenHistoryItem(
         item: HistoryEntity,

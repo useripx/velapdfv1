@@ -135,7 +135,7 @@ fun ImageToPdfScreen(
             if (index != -1) {
                 val newList = selectedImages.toMutableList()
                 val oldImage = newList[index]
-                newList[index] = oldImage.copy(cachedUri = newUri)
+                newList[index] = oldImage.copy(cachedUri = newUri, rotationDegrees = 0f)
                 selectedImages = newList
             }
         }

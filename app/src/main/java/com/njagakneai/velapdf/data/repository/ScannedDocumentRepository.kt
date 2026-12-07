@@ -16,6 +16,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 data class PersistedScanBundle(
+    val historyId: Int = 0,
     val permanentPdfUri: Uri,
     val cachedPageUris: List<Uri>,
     val fileName: String,
@@ -104,14 +105,14 @@ class ScannedDocumentRepository @Inject constructor(
                 ?: FileUriHelper.getFileSize(context, finalPersisted.uri)
 
             // 4. Langsung catat ke Room Database (history_table) agar otomatis muncul di layar Riwayat/List
-            historyDao.insertHistory(
+            val insertedRowId = historyDao.insertHistoryReturningId(
                 HistoryEntity(
                     fileName = finalPersisted.fileName,
                     filePath = finalPersisted.uri.toString(),
                     timestamp = timestamp,
                     fileSize = resolvedSize
                 )
-            )
+            ).toInt()
 
             val resolvedPageCount = when {
                 cachedPages.isNotEmpty() -> cachedPages.size
@@ -121,6 +122,7 @@ class ScannedDocumentRepository @Inject constructor(
 
             Result.success(
                 PersistedScanBundle(
+                    historyId = insertedRowId,
                     permanentPdfUri = finalPersisted.uri,
                     cachedPageUris = cachedPages,
                     fileName = finalPersisted.fileName,
@@ -133,6 +135,60 @@ class ScannedDocumentRepository @Inject constructor(
             e.printStackTrace()
             Result.failure(e)
         }
+    }
+
+    /**
+     * Mengubah nama file fisik pada Scoped Storage sekaligus memperbarui nama & URI-nya di Room Database
+     * agar daftar Riwayat selalu sinkron tanpa memicu Broken URI.
+     */
+    suspend fun renameHistoryDocument(
+        historyId: Int,
+        currentUriString: String,
+        currentFileName: String,
+        newRawName: String
+    ): Result<com.njagakneai.velapdf.utils.PersistedDocumentResult> = withContext(Dispatchers.IO) {
+        val normalized = FileUriHelper.validateAndNormalizeRename(newRawName, currentFileName)
+            .getOrElse { return@withContext Result.failure(it) }
+
+        if (normalized.equals(currentFileName, ignoreCase = false)) {
+            val currentUri = runCatching { Uri.parse(currentUriString) }.getOrNull()
+                ?: return@withContext Result.failure(IllegalArgumentException("URI berkas tidak valid."))
+            return@withContext Result.success(
+                com.njagakneai.velapdf.utils.PersistedDocumentResult(
+                    uri = currentUri,
+                    fileName = currentFileName,
+                    fileSize = FileUriHelper.getFileSize(context, currentUri),
+                    relativePath = "Documents/VelaPDF/$currentFileName"
+                )
+            )
+        }
+
+        val currentUri = runCatching { Uri.parse(currentUriString) }.getOrNull()
+            ?: return@withContext Result.failure(IllegalArgumentException("URI berkas tidak valid."))
+
+        if (!FileUriHelper.isUriReadable(context, currentUri)) {
+            return@withContext Result.failure(
+                IllegalStateException("Berkas fisik tidak ditemukan sehingga tidak dapat diubah namanya.")
+            )
+        }
+
+        val renamed = FileUriHelper.renameDocumentInScopedStorage(
+            context = context,
+            currentUri = currentUri,
+            newDisplayName = normalized
+        ) ?: return@withContext Result.failure(
+            IllegalStateException("Gagal mengubah nama berkas di penyimpanan perangkat.")
+        )
+
+        if (historyId > 0) {
+            historyDao.updateHistoryNameAndPath(
+                id = historyId,
+                newFileName = renamed.fileName,
+                newFilePath = renamed.uri.toString()
+            )
+        }
+
+        Result.success(renamed)
     }
 
     companion object {

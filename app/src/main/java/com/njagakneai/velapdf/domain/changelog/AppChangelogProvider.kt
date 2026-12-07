@@ -20,6 +20,17 @@ object AppChangelogProvider {
 
     val entries: List<ReleaseChangelogEntry> = listOf(
         ReleaseChangelogEntry(
+            versionCode = 13,
+            versionName = "2.1.0",
+            title = "Ubah Nama File (Rename) & Potong (Crop) Interaktif",
+            releaseDate = "07 Desember 2026",
+            highlights = listOf(
+                "Ubah Nama File (Rename) Lintas Scoped Storage & Room: Ganti nama berkas langsung dari daftar Riwayat maupun tepat setelah proses scan selesai dengan validasi otomatis penjaga ekstensi .pdf tanpa menyebabkan Broken URI.",
+                "Potong (Crop) & Rotasi Interaktif: Edit ulang halaman gambar dari galeri maupun hasil scan dengan bingkai potong 4 sudut yang dapat digeser dan tombol Putar 90° sebelum dikonversi ke PDF.",
+                "ML Kit Scanner Mode Penuh: Seluruh titik pemindaian kini aktif dalam SCANNER_MODE_FULL (crop, rotate, clean, dan filter bawaan)."
+            )
+        ),
+        ReleaseChangelogEntry(
             versionCode = 12,
             versionName = "2.0.0",
             title = "VelaPDF 2.0: Simpan Scan Permanen Otomatis, Share Target & Navigasi Baru",
