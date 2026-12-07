@@ -11,13 +11,15 @@ import com.njagakneai.velapdf.data.model.HistoryEntity
 import com.njagakneai.velapdf.data.model.SelectedImage
 import com.njagakneai.velapdf.data.preferences.PreferencesManager
 import com.njagakneai.velapdf.data.repository.PdfGenerationState
+import com.njagakneai.velapdf.utils.FileUriHelper
 import com.njagakneai.velapdf.utils.PdfGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
@@ -55,43 +57,43 @@ class ImageToPdfViewModel @Inject constructor(
                 )
 
                 val finalUri: Uri
-                var fileSize = tempFile.length()
+                val finalFileName: String
+                val fileSize: Long = withContext(Dispatchers.IO) { tempFile.length() }
                 if (saveAsUri != null) {
-                    // Copy temp file to chosen Save As URI
-                    context.contentResolver.openOutputStream(saveAsUri)?.use { outStream ->
-                        tempFile.inputStream().use { inStream ->
-                            inStream.copyTo(outStream)
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(saveAsUri)?.use { outStream ->
+                            tempFile.inputStream().use { inStream ->
+                                inStream.copyTo(outStream)
+                            }
                         }
                     }
                     finalUri = saveAsUri
+                    finalFileName = "$outputFileName.pdf"
                 } else {
-                    // Save to Documents/VelaPDF by default
-                    val documentsDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "VelaPDF")
-                    if (!documentsDir.exists()) {
-                        documentsDir.mkdirs()
-                    }
-                    val finalFile = File(documentsDir, "$outputFileName.pdf")
-                    tempFile.copyTo(finalFile, overwrite = true)
-                    
-                    finalUri = FileProvider.getUriForFile(
-                        context,
-                        "${context.packageName}.provider",
-                        finalFile
-                    )
+                    val persisted = withContext(Dispatchers.IO) {
+                        FileUriHelper.persistTempFileToScopedStorage(
+                            context = context,
+                            tempFile = tempFile,
+                            desiredFileName = "$outputFileName.pdf",
+                            mimeType = "application/pdf"
+                        )
+                    } ?: throw IllegalStateException("Gagal menyimpan PDF ke Documents/VelaPDF.")
+                    finalUri = persisted.uri
+                    finalFileName = persisted.fileName
                 }
                 
                 // Cleanup temp
-                if (tempFile.exists()) tempFile.delete()
-
-                // Insert to history
-                historyDao.insertHistory(
-                    HistoryEntity(
-                        fileName = "$outputFileName.pdf",
-                        filePath = finalUri.toString(),
-                        fileSize = fileSize,
-                        timestamp = System.currentTimeMillis()
+                withContext(Dispatchers.IO) {
+                    if (tempFile.exists()) tempFile.delete()
+                    historyDao.insertHistory(
+                        HistoryEntity(
+                            fileName = finalFileName,
+                            filePath = finalUri.toString(),
+                            fileSize = fileSize,
+                            timestamp = System.currentTimeMillis()
+                        )
                     )
-                )
+                }
 
                 _conversionState.value = PdfGenerationState.Success(finalUri)
             } catch (e: Exception) {

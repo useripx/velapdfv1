@@ -78,7 +78,7 @@ fun EditImageScreen(
         if (result.resultCode == android.app.Activity.RESULT_OK) {
             val scanResult = GmsDocumentScanningResult.fromActivityResultIntent(result.data)
             scanResult?.pages?.firstOrNull()?.imageUri?.let { newUri ->
-                viewModel.updateImage(newUri)
+                viewModel.updateImageFromScanner(context, newUri)
             }
         }
     }

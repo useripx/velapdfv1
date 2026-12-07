@@ -176,7 +176,8 @@ class MergePdfViewModel @Inject constructor(
                 )
 
                 val finalUri: Uri
-                var fileSize = tempFile.length()
+                val finalFileName: String
+                val fileSize = tempFile.length()
                 
                 if (saveAsUri != null) {
                     // Copy temp file to chosen Save As URI
@@ -186,20 +187,16 @@ class MergePdfViewModel @Inject constructor(
                         }
                     }
                     finalUri = saveAsUri
+                    finalFileName = "$outputFileName.pdf"
                 } else {
-                    // Save to Documents/VelaPDF by default
-                    val documentsDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "VelaPDF")
-                    if (!documentsDir.exists()) {
-                        documentsDir.mkdirs()
-                    }
-                    val finalFile = File(documentsDir, "$outputFileName.pdf")
-                    tempFile.copyTo(finalFile, overwrite = true)
-                    
-                    finalUri = FileProvider.getUriForFile(
-                        context,
-                        "${context.packageName}.provider",
-                        finalFile
-                    )
+                    val persisted = FileUriHelper.persistTempFileToScopedStorage(
+                        context = context,
+                        tempFile = tempFile,
+                        desiredFileName = "$outputFileName.pdf",
+                        mimeType = "application/pdf"
+                    ) ?: throw IllegalStateException("Gagal menyimpan PDF gabungan ke Documents/VelaPDF.")
+                    finalUri = persisted.uri
+                    finalFileName = persisted.fileName
                 }
                 
                 // Cleanup temp
@@ -208,7 +205,7 @@ class MergePdfViewModel @Inject constructor(
                 // Insert to history
                 historyDao.insertHistory(
                     HistoryEntity(
-                        fileName = "$outputFileName.pdf",
+                        fileName = finalFileName,
                         filePath = finalUri.toString(),
                         fileSize = fileSize,
                         timestamp = System.currentTimeMillis()

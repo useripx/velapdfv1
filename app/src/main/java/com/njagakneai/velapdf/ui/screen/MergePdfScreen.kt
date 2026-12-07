@@ -37,6 +37,7 @@ import com.njagakneai.velapdf.ui.components.NotificationToast
 import com.njagakneai.velapdf.ui.components.NotificationType
 import com.njagakneai.velapdf.ui.components.SortableDocumentList
 import com.njagakneai.velapdf.ui.viewmodel.MergePdfViewModel
+import com.njagakneai.velapdf.utils.IncomingShareStore
 import com.njagakneai.velapdf.utils.NotificationHelper
 import com.njagakneai.velapdf.utils.PdfMergerEngine
 import java.text.SimpleDateFormat
@@ -66,6 +67,13 @@ fun MergePdfScreen(
 
     val isMerging = mergeState is PdfGenerationState.Loading
     val mergeProgress = (mergeState as? PdfGenerationState.Loading)?.progress ?: 0
+
+    LaunchedEffect(Unit) {
+        val sharedUris = IncomingShareStore.consumeMergePdfUris()
+        if (sharedUris.isNotEmpty()) {
+            viewModel.addDocuments(context, sharedUris)
+        }
+    }
 
     val animatedProgress by animateFloatAsState(
         targetValue = mergeProgress.toFloat() / 100f,

@@ -8,7 +8,8 @@ data class ReleaseChangelogEntry(
     val versionName: String,
     val title: String,
     val releaseDate: String,
-    val highlights: List<String>
+    val highlights: List<String>,
+    val quoteOfTheDay: String? = null
 )
 
 /**
@@ -18,6 +19,19 @@ data class ReleaseChangelogEntry(
 object AppChangelogProvider {
 
     val entries: List<ReleaseChangelogEntry> = listOf(
+        ReleaseChangelogEntry(
+            versionCode = 12,
+            versionName = "2.0.0",
+            title = "VelaPDF 2.0: Simpan Scan Permanen Otomatis, Share Target & Navigasi Baru",
+            releaseDate = "07 Desember 2026",
+            quoteOfTheDay = "Any good leader is a learn-it-all, not a know-it-all. — Calvin Butler.",
+            highlights = listOf(
+                "Simpan Otomatis Hasil Scan ke Riwayat & Scoped Storage: Setiap dokumen hasil ML Kit Document Scanner kini langsung disalin permanen ke Documents/VelaPDF/ dan otomatis muncul di layar Riwayat tanpa risiko hilang atau Broken URI.",
+                "Aksi Cepat dari Layar Riwayat: Buka/Edit PDF di penampil bawaan, atau teruskan langsung ke ASK Vela, Merge PDF, dan PDF to Image.",
+                "Share Target Langsung dari Aplikasi Lain: Bagikan gambar atau PDF dari WhatsApp, Galeri, atau File Manager ke VelaPDF dan langsung pilih aksi (Gambar ke PDF, Ekstrak Teks OCR, Merge PDF, PDF to Image, atau Buka di VelaPDF).",
+                "Urutan Navigasi Baru & Perbaikan Insets: Posisi tombol Scan berada tepat di tengah (Beranda • Cari • Scan • ASK Vela • Settings), dan tombol bawah Edit OCR / Edit PDF aman dari bar navigasi sistem."
+            )
+        ),
         ReleaseChangelogEntry(
             versionCode = 11,
             versionName = "1.10.0",

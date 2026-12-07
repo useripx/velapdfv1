@@ -91,3 +91,10 @@
 ## Update Status Tahap 08 (`v1.10.0` — 03/12/2026)
 - **Status Proyek:** Perbaikan UAT HP fisik + **PDF Viewer & Editor Bawaan (CamScanner-style)** SELESAI & dirilis ke **`v1.10.0` (`versionCode = 11`)**.
 - **Perbaikan:** (1) Kontras tombol `Kembali ke Beranda` di `SuccessScreen.kt`, (2) `PdfViewerEditorScreen` + `PdfViewerEditorViewModel` + tombol `Edit PDF` di sebelah `Edit OCR` di `DashboardScreen.kt`, (3) Fix bug arsip hasil scan kamera yang sebelumnya menyimpan JPEG berlabel PDF via `PdfPageBuilder` & `sourcePdfUri`, (4) Dukungan `SelectionContainer` untuk pilih/salin sebagian teks di `DocumentSummaryScreen.kt`.
+
+
+---
+
+## Update Status Tahap 09 (`v2.0.0` — 07/12/2026)
+- **Status Proyek:** Rilis mayor **`v2.0.0` (`versionCode = 12`)** SELESAI — Perbaikan Kritis Persistensi ML Kit Document Scanner, Android Share Target, Urutan Navigasi Tengah `Scan`, Perbaikan Insets Bottom Bar, & *Quote of the Day*.
+- **Perubahan:** (1) `ScannedDocumentRepository` + `DocumentScanViewModel` + `FileUriHelper.persistUriToScopedStorage` untuk menyalin URI sementara ML Kit secara permanen ke `Documents/VelaPDF/` pada `Dispatchers.IO` dan langsung mencatatnya ke `HistoryDao`, (2) `HistoryScreen` + `HistoryViewModel` dengan validasi *Broken URI*, buka langsung di `PdfViewerEditorScreen`, serta chip aksi cepat (`ASK Vela`, `Merge PDF`, `PDF to Image`), (3) `navigationBarsPadding().imePadding()` pada `bottomBar` `OcrPreviewScreen` & `PdfViewerEditorScreen` + perbaikan authority `FileProvider` di `PdfPageBuilder.kt`, (4) Urutan tab bawah `Beranda` → `Cari` → `Scan` (tengah) → `ASK Vela` → `Settings`, (5) Android Share Target untuk gambar & PDF + *Quote of the Day* Calvin Butler pada pop-up *What's New* `v2.0.0`.

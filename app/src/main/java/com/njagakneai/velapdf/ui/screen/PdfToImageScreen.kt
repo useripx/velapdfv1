@@ -42,6 +42,7 @@ import com.njagakneai.velapdf.ui.components.NotificationToast
 import com.njagakneai.velapdf.ui.components.NotificationType
 import com.njagakneai.velapdf.ui.viewmodel.PdfToImageViewModel
 import com.njagakneai.velapdf.utils.FileUriHelper
+import com.njagakneai.velapdf.utils.IncomingShareStore
 import com.njagakneai.velapdf.utils.NotificationHelper
 import java.text.SimpleDateFormat
 import java.util.*
@@ -71,6 +72,16 @@ fun PdfToImageScreen(
 
     val isConverting = conversionState is PdfGenerationState.Loading
     val convertProgress = (conversionState as? PdfGenerationState.Loading)?.progress ?: 0
+
+    LaunchedEffect(Unit) {
+        val sharedPdf = IncomingShareStore.consumePdfToImageUri()
+        if (sharedPdf != null) {
+            selectedPdfUri = sharedPdf
+            selectedPdfName = FileUriHelper.getFileName(context, sharedPdf)
+            pageCount = viewModel.getPageCount(sharedPdf)
+            isZipMode = pageCount > 1
+        }
+    }
 
     val animatedProgress by animateFloatAsState(
         targetValue = convertProgress.toFloat() / 100f,

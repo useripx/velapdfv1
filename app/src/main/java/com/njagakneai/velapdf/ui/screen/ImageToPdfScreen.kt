@@ -55,6 +55,7 @@ import com.njagakneai.velapdf.ui.components.AnalysisProgressOverlay
 import com.njagakneai.velapdf.ui.components.CompressionDialog
 import com.njagakneai.velapdf.ui.viewmodel.AnalysisTaskState
 import com.njagakneai.velapdf.ui.viewmodel.DocumentAnalysisViewModel
+import com.njagakneai.velapdf.utils.IncomingShareStore
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlinx.coroutines.Dispatchers
@@ -85,6 +86,30 @@ fun ImageToPdfScreen(
     val conversionState by viewModel.conversionState.collectAsState()
     val isConverting = conversionState is PdfGenerationState.Loading
     val analysisTaskState by analysisViewModel.taskState.collectAsState()
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        val sharedUris = IncomingShareStore.consumeImageToPdfUris()
+        if (sharedUris.isNotEmpty()) {
+            val loaded = withContext(Dispatchers.IO) {
+                sharedUris.mapIndexedNotNull { index, uri ->
+                    val cachedUri = FileUriHelper.copyUriToCache(context, uri)
+                    val fileName = FileUriHelper.getFileName(context, uri)
+                    if (cachedUri != null) {
+                        SelectedImage(
+                            originalUri = uri,
+                            cachedUri = cachedUri,
+                            fileName = fileName,
+                            orderIndex = index
+                        )
+                    } else null
+                }
+            }
+            if (loaded.isNotEmpty()) {
+                selectedImages = loaded
+            }
+        }
+    }
 
     LaunchedEffect(analysisTaskState) {
         when (analysisTaskState) {
@@ -101,7 +126,6 @@ fun ImageToPdfScreen(
     }
     val conversionProgress = (conversionState as? PdfGenerationState.Loading)?.progress ?: 0
 
-    val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(updatedImage) {
