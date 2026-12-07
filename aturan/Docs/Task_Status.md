@@ -105,3 +105,10 @@
 ## Update Status Tahap 10 (`v2.1.0` — 07/12/2026)
 - **Status Proyek:** Fitur **Rename File** & **Crop/Rotasi Interaktif** SELESAI & dirilis ke **`v2.1.0` (`versionCode = 13`)**.
 - **Perubahan:** (1) `FileUriHelper.validateAndNormalizeRename` & `renameDocumentInScopedStorage`, `HistoryDao.updateHistoryNameAndPath`, `ScannedDocumentRepository.renameHistoryDocument`, `RenameFileDialog`, integrasi pada `HistoryScreen` & dialog pasca-scan `DashboardScreen`, (2) `BitmapProcessor.cropAndRotateBitmap`, `EditImageViewModel.applyCropAndRotate`, `InteractiveCropOverlay` + `Putar 90°` + upgrade `SCANNER_MODE_FULL` pada `EditImageScreen`, serta sinkronisasi `rotationDegrees = 0f` pada `ImageToPdfScreen`.
+
+
+---
+
+## Update Status Tahap 11 (`v2.2.0` — 07/12/2026)
+- **Status Proyek:** Perbaikan UI Kontras **`VelaBackButton`** & Penataan Layout Material 3 SELESAI & dirilis ke **`v2.2.0` (`versionCode = 14`)** (murni layer `ui/`, 0 perubahan ViewModel/logika bisnis).
+- **Perubahan:** (1) `ui/components/VelaBackButton.kt` (`48dp` touch target, container biru tegas Light `#0058BE` / Dark `#2170E4`, ikon putih) dipasang di 11 layar, (2) Penataan ulang dialog pasca-scan `DashboardScreen`, pemindahan tombol simpan `EditImageScreen` ke `bottomBar` tetap, restrukturisasi kartu `HistoryScreen`, penyeragaman header `titleLarge`, serta kelengkapan `navigationBarsPadding` di seluruh daftar.

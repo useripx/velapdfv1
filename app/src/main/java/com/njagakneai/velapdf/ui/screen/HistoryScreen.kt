@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.njagakneai.velapdf.data.model.HistoryEntity
 import com.njagakneai.velapdf.ui.components.RenameFileDialog
+import com.njagakneai.velapdf.ui.components.VelaBackButton
 import com.njagakneai.velapdf.ui.viewmodel.HistoryViewModel
 import com.njagakneai.velapdf.utils.FileShareHelper
 import java.text.SimpleDateFormat
@@ -131,13 +133,10 @@ fun HistoryScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Kembali ke Beranda",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    VelaBackButton(
+                        onClick = onBackClick,
+                        contentDescription = "Kembali ke Beranda"
+                    )
                 }
             )
         }
@@ -173,9 +172,10 @@ fun HistoryScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
+                    .navigationBarsPadding()
                     .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(
                     items = historyList,
@@ -315,19 +315,20 @@ fun HistoryItemCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = if (isPdf) Icons.Default.PictureAsPdf else Icons.Default.Description,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(28.dp)
                 )
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = item.fileName,
@@ -336,28 +337,11 @@ fun HistoryItemCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "$dateString • $sizeKb KB",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(onClick = onRename) {
-                    Icon(
-                        imageVector = Icons.Default.DriveFileRenameOutline,
-                        contentDescription = "Ubah Nama"
-                    )
-                }
-                IconButton(onClick = onShare) {
-                    Icon(
-                        imageVector = Icons.Default.Share,
-                        contentDescription = "Bagikan"
-                    )
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        imageVector = Icons.Default.DeleteOutline,
-                        contentDescription = "Hapus dari Riwayat"
                     )
                 }
             }
@@ -369,7 +353,7 @@ fun HistoryItemCard(
                 FilledTonalButton(
                     onClick = onOpenPrimary,
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     Text(
                         text = if (isPdf) "Buka PDF" else "Buka Berkas",
@@ -381,64 +365,96 @@ fun HistoryItemCard(
                     OutlinedButton(
                         onClick = onEditPdf,
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text("Edit PDF", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
 
-            if (isPdf && (onAskVela != null || onMergePdf != null || onPdfToImage != null)) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    if (onAskVela != null) {
-                        AssistChip(
-                            onClick = onAskVela,
-                            label = { Text("ASK Vela", style = MaterialTheme.typography.labelSmall) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.AutoAwesome,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                AssistChip(
+                    onClick = onRename,
+                    label = { Text("Ubah Nama", style = MaterialTheme.typography.labelSmall) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.DriveFileRenameOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp)
                         )
                     }
-                    if (onMergePdf != null) {
-                        AssistChip(
-                            onClick = onMergePdf,
-                            label = { Text("Merge PDF", style = MaterialTheme.typography.labelSmall) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.MergeType,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            }
+                )
+                AssistChip(
+                    onClick = onShare,
+                    label = { Text("Bagikan", style = MaterialTheme.typography.labelSmall) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp)
                         )
                     }
-                    if (onPdfToImage != null) {
-                        AssistChip(
-                            onClick = onPdfToImage,
-                            label = { Text("PDF to Image", style = MaterialTheme.typography.labelSmall) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Image,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            }
-                        )
-                    }
+                )
+                if (isPdf && onAskVela != null) {
+                    AssistChip(
+                        onClick = onAskVela,
+                        label = { Text("ASK Vela", style = MaterialTheme.typography.labelSmall) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                    )
                 }
+                if (isPdf && onMergePdf != null) {
+                    AssistChip(
+                        onClick = onMergePdf,
+                        label = { Text("Merge PDF", style = MaterialTheme.typography.labelSmall) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.MergeType,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                    )
+                }
+                if (isPdf && onPdfToImage != null) {
+                    AssistChip(
+                        onClick = onPdfToImage,
+                        label = { Text("PDF to Image", style = MaterialTheme.typography.labelSmall) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Image,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                    )
+                }
+                AssistChip(
+                    onClick = onDelete,
+                    label = { Text("Hapus", style = MaterialTheme.typography.labelSmall) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.DeleteOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                )
             }
         }
     }

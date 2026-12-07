@@ -45,6 +45,7 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.njagakneai.velapdf.ui.components.AnalysisProgressOverlay
 import com.njagakneai.velapdf.ui.components.FormatSelectorChips
+import com.njagakneai.velapdf.ui.components.VelaBackButton
 import com.njagakneai.velapdf.ui.viewmodel.AnalysisTaskState
 import com.njagakneai.velapdf.ui.viewmodel.DocumentAnalysisViewModel
 import com.njagakneai.velapdf.ui.viewmodel.EditImageViewModel
@@ -135,9 +136,10 @@ fun EditImageScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
-                    }
+                    VelaBackButton(
+                        onClick = onNavigateBack,
+                        enabled = saveState !is EditSaveState.Saving && !isProcessingEdit
+                    )
                 },
                 actions = {
                     IconButton(
@@ -156,16 +158,51 @@ fun EditImageScreen(
                     }
                 }
             )
+        },
+        bottomBar = {
+            Surface(
+                tonalElevation = 6.dp,
+                shadowElevation = 8.dp,
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Button(
+                        onClick = { viewModel.saveImage(context, fileName, null) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        enabled = saveState !is EditSaveState.Saving && !isProcessingEdit
+                    ) {
+                        if (saveState is EditSaveState.Saving) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                strokeWidth = 2.5.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Menyimpan...")
+                        } else {
+                            Icon(Icons.Default.Save, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Simpan & Terapkan", fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
         }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .navigationBarsPadding()
-                .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             // Image Preview + Interactive Crop Overlay
             Box(
@@ -377,22 +414,24 @@ fun EditImageScreen(
                             documentTitle = fileName.ifBlank { "Gambar_Pindai" },
                             previewOcrBeforeSummary = true
                         )
-                    }
+                    },
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Text("Edit OCR")
+                    Text("Edit OCR", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Format Selection
             Text("Format Output:", fontWeight = FontWeight.Medium)
+            Spacer(modifier = Modifier.height(4.dp))
             FormatSelectorChips(
                 selectedFormat = selectedFormat,
                 onFormatSelected = { viewModel.setFormat(it) }
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             OutlinedTextField(
                 value = fileName,
@@ -402,28 +441,7 @@ fun EditImageScreen(
                 singleLine = true
             )
 
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Button(
-                onClick = { viewModel.saveImage(context, fileName, null) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                enabled = saveState !is EditSaveState.Saving && !isProcessingEdit
-            ) {
-                if (saveState is EditSaveState.Saving) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Menyimpan...")
-                } else {
-                    Icon(Icons.Default.Save, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Simpan & Terapkan")
-                }
-            }
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 

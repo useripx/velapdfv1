@@ -20,6 +20,17 @@ object AppChangelogProvider {
 
     val entries: List<ReleaseChangelogEntry> = listOf(
         ReleaseChangelogEntry(
+            versionCode = 14,
+            versionName = "2.2.0",
+            title = "Perbaikan Kontras Tombol Kembali & Kerapian Layout Material 3",
+            releaseDate = "07 Desember 2026",
+            highlights = listOf(
+                "Tombol Kembali (BackButton) Kontras Tinggi: Seluruh 11 layar kini menggunakan tombol kembali berlatar biru tegas dengan ikon putih tajam dan area sentuh minimal 48dp (nyaman di Light & Dark Mode).",
+                "Penataan Ulang Kartu Riwayat & Dialog Pasca-Scan: Judul berkas di layar Riwayat kini tampil lega penuh, sementara pilihan tindakan setelah scan ditata dalam baris & kolom proporsional.",
+                "Kerapian Spacing, Header & Insets Layar: Tombol simpan di Edit Dokumen dipindah ke bar bawah tetap (navigationBarsPadding), tipografi header diseragamkan, dan jarak tepi bawah seluruh daftar diamankan dari bar navigasi sistem."
+            )
+        ),
+        ReleaseChangelogEntry(
             versionCode = 13,
             versionName = "2.1.0",
             title = "Ubah Nama File (Rename) & Potong (Crop) Interaktif",

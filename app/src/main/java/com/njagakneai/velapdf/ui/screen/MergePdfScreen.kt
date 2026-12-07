@@ -46,6 +46,7 @@ import java.util.*
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.njagakneai.velapdf.data.model.CompressionLevel
 import com.njagakneai.velapdf.ui.components.CompressionDialog
+import com.njagakneai.velapdf.ui.components.VelaBackButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,22 +133,26 @@ fun MergePdfScreen(
             topBar = {
                 TopAppBar(
                     title = {
-                        Text(
-                            text = "VelaPDF",
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onNavigateBack, enabled = !isMerging) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
-                                tint = MaterialTheme.colorScheme.primary
+                        Column {
+                            Text(
+                                text = "Merge PDF",
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                            Text(
+                                text = "Gabungkan beberapa berkas PDF",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    },
+                    navigationIcon = {
+                        VelaBackButton(
+                            onClick = onNavigateBack,
+                            enabled = !isMerging,
+                            contentDescription = "Kembali"
+                        )
                     },
                     actions = {
                         IconButton(onClick = onNavigateToHistory) {
