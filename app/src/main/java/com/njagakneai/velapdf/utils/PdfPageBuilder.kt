@@ -47,7 +47,7 @@ object PdfPageBuilder {
             writeBitmapsToPdfStream(bitmaps.map { it to 0 }, FileOutputStream(outFile))
             return FileProvider.getUriForFile(
                 context,
-                "${context.packageName}.fileprovider",
+                "${context.packageName}.provider",
                 outFile
             )
         } catch (_: Exception) {
@@ -59,7 +59,7 @@ object PdfPageBuilder {
 
     fun renderPdfPages(context: Context, pdfUri: Uri, maxWidthPx: Int = 1400): List<Bitmap> {
         val result = mutableListOf<Bitmap>()
-        val pfd = context.contentResolver.openFileDescriptor(pdfUri, "r") ?: return emptyList()
+        val pfd = FileUriHelper.openParcelFileDescriptorSafe(context, pdfUri) ?: return emptyList()
         pfd.use { descriptor ->
             PdfRenderer(descriptor).use { renderer ->
                 for (index in 0 until renderer.pageCount) {
@@ -86,9 +86,33 @@ object PdfPageBuilder {
             FileOutputStream(file).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.PNG, 95, out)
             }
-            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
         } catch (_: Exception) {
             null
+        }
+    }
+
+    fun saveEditedPagesToDocument(
+        context: Context,
+        pages: List<Pair<Bitmap, Int>>,
+        fileNamePrefix: String = "VelaPDF_Edited"
+    ): PersistedDocumentResult? {
+        if (pages.isEmpty()) return null
+        val sanitizedPrefix = fileNamePrefix.replace(Regex("[^a-zA-Z0-9_.-]"), "_").ifBlank { "VelaPDF_Edited" }
+        val tempDir = File(context.cacheDir, "pdf_temp").apply { mkdirs() }
+        val tempFile = File(tempDir, "${sanitizedPrefix}_tmp_${System.currentTimeMillis()}.pdf")
+        return try {
+            writeBitmapsToPdfStream(pages, FileOutputStream(tempFile))
+            FileUriHelper.persistTempFileToScopedStorage(
+                context = context,
+                tempFile = tempFile,
+                desiredFileName = "${sanitizedPrefix}_${System.currentTimeMillis()}.pdf",
+                mimeType = "application/pdf"
+            )
+        } catch (_: Exception) {
+            null
+        } finally {
+            runCatching { if (tempFile.exists()) tempFile.delete() }
         }
     }
 
@@ -96,54 +120,12 @@ object PdfPageBuilder {
         context: Context,
         pages: List<Pair<Bitmap, Int>>,
         fileNamePrefix: String = "VelaPDF_Edited"
-    ): Uri? {
-        if (pages.isEmpty()) return null
-        val sanitizedPrefix = fileNamePrefix.replace(Regex("[^a-zA-Z0-9_.-]"), "_").ifBlank { "VelaPDF_Edited" }
-        val fileName = "${sanitizedPrefix}_${System.currentTimeMillis()}.pdf"
-        val relativeFolder = "${Environment.DIRECTORY_DOCUMENTS}/VelaPDF"
-
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val resolver = context.contentResolver
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "$relativeFolder/")
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
-            val uri = resolver.insert(MediaStore.Files.getContentUri("external"), values) ?: return null
-            try {
-                val outStream = resolver.openOutputStream(uri) ?: run {
-                    resolver.delete(uri, null, null)
-                    return null
-                }
-                writeBitmapsToPdfStream(pages, outStream)
-                resolver.update(
-                    uri,
-                    ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) },
-                    null,
-                    null
-                )
-                uri
-            } catch (_: Exception) {
-                runCatching { resolver.delete(uri, null, null) }
-                null
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            val dir = File(
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
-                "VelaPDF"
-            ).apply { mkdirs() }
-            val outFile = File(dir, fileName)
-            writeBitmapsToPdfStream(pages, FileOutputStream(outFile))
-            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
-        }
-    }
+    ): Uri? = saveEditedPagesToDocument(context, pages, fileNamePrefix)?.uri
 
     fun decodeScaledBitmap(context: Context, uri: Uri, maxDimension: Int = 1800): Bitmap? {
         return try {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.contentResolver.openInputStream(uri)?.use {
+            FileUriHelper.openInputStreamSafe(context, uri)?.use {
                 BitmapFactory.decodeStream(it, null, bounds)
             }
             val maxSide = maxOf(bounds.outWidth, bounds.outHeight)
@@ -152,7 +134,7 @@ object PdfPageBuilder {
                 sampleSize *= 2
             }
             val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-            context.contentResolver.openInputStream(uri)?.use {
+            FileUriHelper.openInputStreamSafe(context, uri)?.use {
                 BitmapFactory.decodeStream(it, null, opts)
             }
         } catch (_: Exception) {

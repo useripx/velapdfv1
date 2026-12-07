@@ -16,9 +16,9 @@ class AppChangelogProviderTest {
 
     @Test
     fun `latestEntryFor includes Auto-Archiving and FTS4 highlights`() {
-        val latest = AppChangelogProvider.latestEntryFor(8)
-        assertTrue(latest.highlights.any { it.contains("Pengarsipan Otomatis", ignoreCase = true) })
-        assertTrue(latest.highlights.any { it.contains("FTS4", ignoreCase = true) })
-        assertTrue(AppChangelogProvider.entries.size >= 4)
+        val latest = AppChangelogProvider.latestEntryFor(12)
+        assertTrue(latest.quoteOfTheDay?.contains("Calvin Butler") == true)
+        assertTrue(latest.highlights.any { it.contains("Share Target", ignoreCase = true) })
+        assertTrue(AppChangelogProvider.entries.size >= 5)
     }
 }

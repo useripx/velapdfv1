@@ -14,6 +14,9 @@ interface HistoryDao {
 
     @Query("SELECT * FROM history_table ORDER BY timestamp DESC")
     fun getAllHistory(): Flow<List<HistoryEntity>>
+
+    @Query("DELETE FROM history_table WHERE id = :id")
+    suspend fun deleteHistoryById(id: Int)
     
     @Query("DELETE FROM history_table")
     suspend fun deleteAllHistory()

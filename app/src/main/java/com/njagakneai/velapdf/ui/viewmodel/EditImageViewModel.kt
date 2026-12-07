@@ -11,11 +11,14 @@ import com.njagakneai.velapdf.data.database.HistoryDao
 import com.njagakneai.velapdf.data.model.EditOutputFormat
 import com.njagakneai.velapdf.data.model.HistoryEntity
 import com.njagakneai.velapdf.utils.BitmapProcessor
+import com.njagakneai.velapdf.utils.FileUriHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
@@ -54,6 +57,15 @@ class EditImageViewModel @Inject constructor(
         _currentUri.value = newUri
     }
 
+    fun updateImageFromScanner(context: Context, tempScannerUri: Uri) {
+        viewModelScope.launch {
+            val safeCached = withContext(Dispatchers.IO) {
+                FileUriHelper.copyUriToCacheProviderUri(context, tempScannerUri, prefix = "edit_scan")
+            }
+            _currentUri.value = safeCached ?: tempScannerUri
+        }
+    }
+
     fun setFormat(format: EditOutputFormat) {
         _selectedFormat.value = format
     }
@@ -65,16 +77,18 @@ class EditImageViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val format = _selectedFormat.value
-                val inputStream = context.contentResolver.openInputStream(uriToSave)
-                val bitmap = BitmapFactory.decodeStream(inputStream)
-                inputStream?.close()
+                val bitmap = withContext(Dispatchers.IO) {
+                    FileUriHelper.openInputStreamSafe(context, uriToSave)?.use { inputStream ->
+                        BitmapFactory.decodeStream(inputStream)
+                    }
+                }
 
                 if (bitmap == null) {
                     _saveState.value = EditSaveState.Error("Gagal membaca gambar")
                     return@launch
                 }
 
-                val finalUri: Uri?
+                var finalUri: Uri? = null
                 val fileExtension = if (format == EditOutputFormat.PDF) "pdf" else format.extension
 
                 if (saveAsUri != null) {
@@ -98,50 +112,49 @@ class EditImageViewModel @Inject constructor(
                     finalUri = saveAsUri
                     bitmap.recycle()
                 } else {
-                    // Save to Documents/VelaPDF
-                    val documentsDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "VelaPDF")
-                    if (!documentsDir.exists()) {
-                        documentsDir.mkdirs()
-                    }
-
-                    val finalFile = File(documentsDir, "$fileName.$fileExtension")
-                    
-                    if (format == EditOutputFormat.PDF) {
-                        val tempUri = BitmapProcessor.saveBitmapAsPdf(context, bitmap, fileName)
-                        if (tempUri != null) {
-                            val tempFile = File(tempUri.path ?: "")
-                            tempFile.copyTo(finalFile, overwrite = true)
-                            if (tempFile.exists()) tempFile.delete()
-                        }
+                    val tempUri = if (format == EditOutputFormat.PDF) {
+                        BitmapProcessor.saveBitmapAsPdf(context, bitmap, fileName)
                     } else {
-                        val tempUri = BitmapProcessor.saveBitmapAs(context, bitmap, format, fileName)
-                        if (tempUri != null) {
-                            val tempFile = File(tempUri.path ?: "")
-                            tempFile.copyTo(finalFile, overwrite = true)
-                            if (tempFile.exists()) tempFile.delete()
-                        }
+                        BitmapProcessor.saveBitmapAs(context, bitmap, format, fileName)
                     }
                     bitmap.recycle()
 
-                    finalUri = FileProvider.getUriForFile(
-                        context,
-                        "${context.packageName}.provider",
-                        finalFile
-                    )
-
-                    // Insert to history
-                    historyDao.insertHistory(
-                        HistoryEntity(
-                            fileName = "$fileName.$fileExtension",
-                            filePath = finalUri.toString(),
-                            fileSize = finalFile.length(),
-                            timestamp = System.currentTimeMillis()
+                    val tempFile = tempUri?.path?.let { File(it) }
+                    val mimeType = when (format) {
+                        EditOutputFormat.PDF -> "application/pdf"
+                        EditOutputFormat.PNG -> "image/png"
+                        EditOutputFormat.WEBP -> "image/webp"
+                        EditOutputFormat.JPG -> "image/jpeg"
+                    }
+                    val persisted = if (tempFile != null && tempFile.exists()) {
+                        FileUriHelper.persistTempFileToScopedStorage(
+                            context = context,
+                            tempFile = tempFile,
+                            desiredFileName = "$fileName.$fileExtension",
+                            mimeType = mimeType
                         )
-                    )
+                    } else null
+
+                    if (tempFile != null && tempFile.exists()) {
+                        tempFile.delete()
+                    }
+
+                    if (persisted != null) {
+                        finalUri = persisted.uri
+                        historyDao.insertHistory(
+                            HistoryEntity(
+                                fileName = persisted.fileName,
+                                filePath = persisted.uri.toString(),
+                                fileSize = persisted.fileSize,
+                                timestamp = System.currentTimeMillis()
+                            )
+                        )
+                    }
                 }
 
-                if (finalUri != null) {
-                    _saveState.value = EditSaveState.Success(finalUri, "$fileName.$fileExtension")
+                val resolvedFinalUri = finalUri
+                if (resolvedFinalUri != null) {
+                    _saveState.value = EditSaveState.Success(resolvedFinalUri, "$fileName.$fileExtension")
                 } else {
                     _saveState.value = EditSaveState.Error("Gagal menyimpan file")
                 }

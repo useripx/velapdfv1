@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.njagakneai.velapdf.data.database.HistoryDao
+import com.njagakneai.velapdf.data.model.HistoryEntity
 import com.njagakneai.velapdf.utils.FileUriHelper
 import com.njagakneai.velapdf.utils.PdfPageBuilder
 import com.njagakneai.velapdf.utils.PdfPageBuilder.EditablePdfPage
@@ -23,7 +25,8 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class PdfViewerEditorViewModel @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val historyDao: HistoryDao
 ) : ViewModel() {
 
     private val idGenerator = AtomicLong(1L)
@@ -168,15 +171,26 @@ class PdfViewerEditorViewModel @Inject constructor(
         viewModelScope.launch {
             _isSaving.value = true
             try {
-                val savedUri = withContext(Dispatchers.IO) {
-                    PdfPageBuilder.saveEditedPagesToPdf(
+                val savedDoc = withContext(Dispatchers.IO) {
+                    val persisted = PdfPageBuilder.saveEditedPagesToDocument(
                         context = context,
                         pages = currentPages.map { it.bitmap to it.rotationDegrees },
                         fileNamePrefix = "${_documentName.value}_Edited"
                     )
+                    if (persisted != null) {
+                        historyDao.insertHistory(
+                            HistoryEntity(
+                                fileName = persisted.fileName,
+                                filePath = persisted.uri.toString(),
+                                fileSize = persisted.fileSize,
+                                timestamp = System.currentTimeMillis()
+                            )
+                        )
+                    }
+                    persisted
                 }
-                if (savedUri != null) {
-                    onSaved(savedUri)
+                if (savedDoc != null) {
+                    onSaved(savedDoc.uri)
                 } else {
                     _errorMessage.value = "Gagal menyimpan berkas PDF hasil edit."
                 }

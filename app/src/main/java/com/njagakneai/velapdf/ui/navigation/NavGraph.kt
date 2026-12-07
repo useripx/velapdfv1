@@ -1,18 +1,37 @@
 package com.njagakneai.velapdf.ui.navigation
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.njagakneai.velapdf.ui.components.AnalysisProgressOverlay
 import com.njagakneai.velapdf.ui.screen.DashboardScreen
 import com.njagakneai.velapdf.ui.screen.MergePdfScreen
 import com.njagakneai.velapdf.ui.screen.PermissionsScreen
 import com.njagakneai.velapdf.ui.screen.SplashScreen
 import com.njagakneai.velapdf.ui.screen.HistoryScreen
 import com.njagakneai.velapdf.ui.screen.LoginScreen
+import com.njagakneai.velapdf.ui.viewmodel.AnalysisTaskState
+import com.njagakneai.velapdf.ui.viewmodel.DocumentAnalysisViewModel
+import com.njagakneai.velapdf.utils.IncomingShareStore
+import com.njagakneai.velapdf.utils.ShareKind
 import com.google.firebase.auth.FirebaseAuth
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
@@ -23,8 +42,26 @@ import com.njagakneai.velapdf.ui.screen.SettingsScreen
 @Composable
 fun AppNavigation(
     modifier: Modifier = Modifier,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    sharedAnalysisViewModel: DocumentAnalysisViewModel = hiltViewModel()
 ) {
+    val pendingShare by IncomingShareStore.pendingShare.collectAsState()
+    val sharedTaskState by sharedAnalysisViewModel.taskState.collectAsState()
+
+    LaunchedEffect(sharedTaskState) {
+        when (sharedTaskState) {
+            is AnalysisTaskState.ReadyForOcrPreview -> {
+                sharedAnalysisViewModel.consumeTaskState()
+                navController.navigate(Screen.OcrPreview.route)
+            }
+            is AnalysisTaskState.SuccessSummary -> {
+                sharedAnalysisViewModel.consumeTaskState()
+                navController.navigate(Screen.DocumentSummary.route)
+            }
+            else -> Unit
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = Screen.Splash.route,
@@ -231,6 +268,21 @@ fun AppNavigation(
                     if (!navController.popBackStack(Screen.Dashboard.route, inclusive = false)) {
                         navController.popBackStack()
                     }
+                },
+                onOpenPdfViewer = { targetUriStr, editMode ->
+                    navController.navigate(Screen.PdfViewerEditor.createRoute(targetUriStr, editMode))
+                },
+                onSendToMergePdf = { pdfUri ->
+                    IncomingShareStore.queueForMergePdf(listOf(pdfUri))
+                    navController.navigate(Screen.MergePdf.route)
+                },
+                onSendToPdfToImage = { pdfUri ->
+                    IncomingShareStore.queueForPdfToImage(pdfUri)
+                    navController.navigate(Screen.PdfToImage.route)
+                },
+                onSendToAskVela = { pdfUri ->
+                    IncomingShareStore.queueForAskVelaPdf(pdfUri)
+                    navController.navigate(Screen.AskVela.route)
                 }
             )
         }
@@ -266,7 +318,10 @@ fun AppNavigation(
             com.njagakneai.velapdf.ui.screen.AskVelaScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToSummary = { navController.navigate(Screen.DocumentSummary.route) },
-                onNavigateToOcrPreview = { navController.navigate(Screen.OcrPreview.route) }
+                onNavigateToOcrPreview = { navController.navigate(Screen.OcrPreview.route) },
+                onOpenPdfViewer = { pdfUri ->
+                    navController.navigate(Screen.PdfViewerEditor.createRoute(pdfUri, false))
+                }
             )
         }
 
@@ -393,6 +448,114 @@ fun AppNavigation(
             )
         }
     }
+
+    pendingShare?.let { payload ->
+        AlertDialog(
+            onDismissRequest = { IncomingShareStore.dismissPendingShare() },
+            title = {
+                Text(
+                    text = "Bagikan ke VelaPDF",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = if (payload.kind == ShareKind.PDF) {
+                            "Pilih tindakan untuk ${payload.uris.size} berkas PDF:"
+                        } else {
+                            "Pilih tindakan untuk ${payload.uris.size} gambar:"
+                        }
+                    )
+                    if (payload.kind == ShareKind.IMAGE) {
+                        Button(
+                            onClick = {
+                                IncomingShareStore.queueForImageToPdf(payload.uris)
+                                navController.navigate(Screen.ImageToPdf.route)
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Gambar ke PDF (VelaPDF)")
+                        }
+                        Button(
+                            onClick = {
+                                IncomingShareStore.dismissPendingShare()
+                                sharedAnalysisViewModel.analyzeImages(
+                                    imageUris = payload.uris,
+                                    documentTitle = "Gambar_Dibagikan_${payload.uris.size}_Hal",
+                                    previewOcrBeforeSummary = true
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Ekstrak Teks OCR (VelaPDF)")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                IncomingShareStore.dismissPendingShare()
+                                if (payload.uris.size == 1) {
+                                    navController.navigate(
+                                        Screen.EditImage.createRoute(Uri.encode(payload.uris.first().toString()))
+                                    )
+                                } else {
+                                    IncomingShareStore.queueForImageToPdf(payload.uris)
+                                    navController.navigate(Screen.ImageToPdf.route)
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Buka di VelaPDF")
+                        }
+                    } else {
+                        Button(
+                            onClick = {
+                                IncomingShareStore.queueForMergePdf(payload.uris)
+                                navController.navigate(Screen.MergePdf.route)
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Merge PDF (VelaPDF)")
+                        }
+                        Button(
+                            onClick = {
+                                IncomingShareStore.queueForPdfToImage(payload.uris.first())
+                                navController.navigate(Screen.PdfToImage.route)
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("PDF to Image (VelaPDF)")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                IncomingShareStore.dismissPendingShare()
+                                navController.navigate(
+                                    Screen.PdfViewerEditor.createRoute(payload.uris.first().toString(), false)
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Buka di VelaPDF")
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { IncomingShareStore.dismissPendingShare() }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
+    AnalysisProgressOverlay(
+        taskState = sharedTaskState,
+        onRetry = { sharedAnalysisViewModel.retryLastAnalysis() },
+        onDismissError = { sharedAnalysisViewModel.consumeTaskState() }
+    )
 }
 
 sealed class Screen(val route: String) {

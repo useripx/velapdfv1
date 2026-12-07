@@ -45,6 +45,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.njagakneai.velapdf.ui.components.AnalysisProgressOverlay
 import com.njagakneai.velapdf.ui.viewmodel.AnalysisTaskState
 import com.njagakneai.velapdf.ui.viewmodel.DocumentAnalysisViewModel
+import com.njagakneai.velapdf.ui.viewmodel.DocumentScanViewModel
+import com.njagakneai.velapdf.ui.viewmodel.ScanPersistenceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,13 +86,13 @@ fun DashboardScreen(
     onNavigateToSuccess: (Uri) -> Unit = {},
     onNavigateToPdfViewer: (Uri, Boolean) -> Unit = { _, _ -> },
     analysisViewModel: DocumentAnalysisViewModel = hiltViewModel(),
-    settingsViewModel: SettingsViewModel = hiltViewModel()
+    settingsViewModel: SettingsViewModel = hiltViewModel(),
+    scanViewModel: DocumentScanViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     var showPermissionDialog by remember { mutableStateOf(!PermissionHelper.hasStoragePermission(context)) }
     var showDevelopmentDialog by remember { mutableStateOf(false) }
-    var scannedPageUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
-    var scannedPdfUri by remember { mutableStateOf<Uri?>(null) }
+    val scanPersistenceState by scanViewModel.scanState.collectAsState()
     val analysisTaskState by analysisViewModel.taskState.collectAsState()
     val lastSeenVersionCode by settingsViewModel.lastSeenVersionCode.collectAsState()
     val shouldShowWhatsNew = !showPermissionDialog && settingsViewModel.shouldShowWhatsNew(lastSeenVersionCode)
@@ -176,11 +178,12 @@ fun DashboardScreen(
             val scanResult = GmsDocumentScanningResult.fromActivityResultIntent(result.data)
             val pages = scanResult?.pages?.mapNotNull { it.imageUri }.orEmpty()
             val pdfUri = scanResult?.pdf?.uri
-            if (pages.isNotEmpty()) {
-                scannedPageUris = pages
-                scannedPdfUri = pdfUri
-            } else if (pdfUri != null) {
-                onNavigateToSuccess(pdfUri)
+            if (pdfUri != null || pages.isNotEmpty()) {
+                scanViewModel.persistScanResult(
+                    scannedPdfUri = pdfUri,
+                    scannedPageUris = pages,
+                    prefix = "Scan"
+                )
             }
         }
     }
@@ -205,100 +208,131 @@ fun DashboardScreen(
         }
     }
 
-    if (scannedPageUris.isNotEmpty()) {
-        AlertDialog(
-            onDismissRequest = {
-                scannedPageUris = emptyList()
-                scannedPdfUri = null
-            },
-            title = {
-                Text(
-                    text = "Hasil Pindai (${scannedPageUris.size} Halaman)",
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text("Pilih tindakan selanjutnya untuk dokumen yang baru dipindai:")
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val uris = scannedPageUris
-                        val pdfSource = scannedPdfUri
-                        scannedPageUris = emptyList()
-                        scannedPdfUri = null
-                        analysisViewModel.analyzeImages(
-                            imageUris = uris,
-                            documentTitle = "Pindai_Kamera_${uris.size}_Halaman",
-                            previewOcrBeforeSummary = false,
-                            sourcePdfUri = pdfSource
-                        )
-                    }
-                ) {
-                    Text("Ringkasan AI (Offline)")
-                }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(
-                        onClick = {
-                            val uris = scannedPageUris
-                            val pdfSource = scannedPdfUri
-                            scannedPageUris = emptyList()
-                            scannedPdfUri = null
-                            analysisViewModel.analyzeImages(
-                                imageUris = uris,
-                                documentTitle = "Pindai_Kamera_${uris.size}_Halaman",
-                                previewOcrBeforeSummary = true,
-                                sourcePdfUri = pdfSource
-                            )
-                        }
+    when (val currentScanState = scanPersistenceState) {
+        is ScanPersistenceState.Saving -> {
+            AlertDialog(
+                onDismissRequest = {},
+                title = {
+                    Text(
+                        text = "Menyimpan Hasil Pindai...",
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                text = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Edit OCR")
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
+                        Text("Menyalin ${currentScanState.pageCount} halaman ke Documents/VelaPDF dan mencatat Riwayat...")
                     }
-                    TextButton(
+                },
+                confirmButton = {}
+            )
+        }
+
+        is ScanPersistenceState.Error -> {
+            AlertDialog(
+                onDismissRequest = { scanViewModel.consumeScanState() },
+                title = {
+                    Text(
+                        text = "Gagal Menyimpan Pindaian",
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                text = { Text(currentScanState.message) },
+                confirmButton = {
+                    TextButton(onClick = { scanViewModel.consumeScanState() }) {
+                        Text("Tutup")
+                    }
+                }
+            )
+        }
+
+        is ScanPersistenceState.Saved -> {
+            val bundle = currentScanState.bundle
+            AlertDialog(
+                onDismissRequest = { scanViewModel.consumeScanState() },
+                title = {
+                    Text(
+                        text = "Hasil Pindai Tersimpan (${bundle.pageCount} Halaman)",
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                text = {
+                    Text(
+                        "Berkas \"${bundle.fileName}\" sudah tersimpan permanen di ${bundle.relativePath} " +
+                            "dan otomatis masuk ke daftar Riwayat. Pilih tindakan selanjutnya:"
+                    )
+                },
+                confirmButton = {
+                    Button(
                         onClick = {
-                            val uris = scannedPageUris
-                            val targetPdf = scannedPdfUri
-                            scannedPageUris = emptyList()
-                            scannedPdfUri = null
-                            if (targetPdf != null) {
-                                onNavigateToPdfViewer(targetPdf, true)
+                            scanViewModel.consumeScanState()
+                            if (bundle.cachedPageUris.isNotEmpty()) {
+                                analysisViewModel.analyzeImages(
+                                    imageUris = bundle.cachedPageUris,
+                                    documentTitle = bundle.fileName.removeSuffix(".pdf"),
+                                    previewOcrBeforeSummary = false,
+                                    sourcePdfUri = bundle.permanentPdfUri
+                                )
                             } else {
-                                scope.launch {
-                                    val tempPdf = withContext(Dispatchers.IO) {
-                                        PdfPageBuilder.createTempPdfFromImageUris(
-                                            context = context,
-                                            imageUris = uris,
-                                            prefix = "Pindai_Kamera_${uris.size}_Halaman"
-                                        )
-                                    }
-                                    if (tempPdf != null) {
-                                        onNavigateToPdfViewer(tempPdf, true)
-                                    } else if (uris.firstOrNull() != null) {
-                                        onNavigateToEditImage(uris.first())
-                                    }
-                                }
+                                analysisViewModel.analyzePdf(
+                                    pdfUri = bundle.permanentPdfUri,
+                                    fileName = bundle.fileName,
+                                    previewOcrBeforeSummary = false
+                                )
                             }
                         }
                     ) {
-                        Text("Edit PDF")
+                        Text("Ringkasan AI (Offline)")
                     }
-                    val targetPdf = scannedPdfUri
-                    if (targetPdf != null) {
+                },
+                dismissButton = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         TextButton(
                             onClick = {
-                                scannedPageUris = emptyList()
-                                scannedPdfUri = null
-                                onNavigateToPdfViewer(targetPdf, false)
+                                scanViewModel.consumeScanState()
+                                if (bundle.cachedPageUris.isNotEmpty()) {
+                                    analysisViewModel.analyzeImages(
+                                        imageUris = bundle.cachedPageUris,
+                                        documentTitle = bundle.fileName.removeSuffix(".pdf"),
+                                        previewOcrBeforeSummary = true,
+                                        sourcePdfUri = bundle.permanentPdfUri
+                                    )
+                                } else {
+                                    analysisViewModel.analyzePdf(
+                                        pdfUri = bundle.permanentPdfUri,
+                                        fileName = bundle.fileName,
+                                        previewOcrBeforeSummary = true
+                                    )
+                                }
+                            }
+                        ) {
+                            Text("Edit OCR")
+                        }
+                        TextButton(
+                            onClick = {
+                                scanViewModel.consumeScanState()
+                                onNavigateToPdfViewer(bundle.permanentPdfUri, true)
+                            }
+                        ) {
+                            Text("Edit PDF")
+                        }
+                        TextButton(
+                            onClick = {
+                                scanViewModel.consumeScanState()
+                                onNavigateToPdfViewer(bundle.permanentPdfUri, false)
                             }
                         ) {
                             Text("Buka PDF")
                         }
                     }
                 }
-            }
-        )
+            )
+        }
+
+        ScanPersistenceState.Idle -> Unit
     }
 
     AnalysisProgressOverlay(
@@ -496,25 +530,6 @@ fun DashboardScreen(
                     )
                     NavigationBarItem(
                         selected = false,
-                        onClick = launchDocumentScanner,
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Default.DocumentScanner,
-                                contentDescription = "Scan"
-                            )
-                        },
-                        label = {
-                            Text(
-                                text = "Scan",
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                    )
-                    NavigationBarItem(
-                        selected = false,
                         onClick = onNavigateToArchiveSearch,
                         icon = {
                             Icon(
@@ -525,6 +540,25 @@ fun DashboardScreen(
                         label = {
                             Text(
                                 text = "Cari",
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    )
+                    NavigationBarItem(
+                        selected = false,
+                        onClick = launchDocumentScanner,
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.DocumentScanner,
+                                contentDescription = "Scan"
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = "Scan",
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,

@@ -86,8 +86,11 @@ import com.njagakneai.velapdf.data.model.AnalysisHistoryEntity
 import com.njagakneai.velapdf.ui.components.AnalysisProgressOverlay
 import com.njagakneai.velapdf.ui.viewmodel.AnalysisTaskState
 import com.njagakneai.velapdf.ui.viewmodel.DocumentAnalysisViewModel
+import com.njagakneai.velapdf.ui.viewmodel.DocumentScanViewModel
 import com.njagakneai.velapdf.ui.viewmodel.PdfInspectionInfo
+import com.njagakneai.velapdf.ui.viewmodel.ScanPersistenceState
 import com.njagakneai.velapdf.utils.FileUriHelper
+import com.njagakneai.velapdf.utils.IncomingShareStore
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -98,7 +101,9 @@ fun AskVelaScreen(
     onNavigateBack: () -> Unit,
     onNavigateToSummary: () -> Unit,
     onNavigateToOcrPreview: () -> Unit,
-    viewModel: DocumentAnalysisViewModel = hiltViewModel()
+    onOpenPdfViewer: ((String) -> Unit)? = null,
+    viewModel: DocumentAnalysisViewModel = hiltViewModel(),
+    scanViewModel: DocumentScanViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val taskState by viewModel.taskState.collectAsState()
@@ -112,10 +117,34 @@ fun AskVelaScreen(
     val isSelectionMode by viewModel.isSelectionMode.collectAsState()
     val selectedHistoryIds by viewModel.selectedHistoryIds.collectAsState()
     val localPdfHistory by viewModel.localPdfHistory.collectAsState()
+    val scanPersistenceState by scanViewModel.scanState.collectAsState()
 
     var pendingImageUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
     var pendingImageTitle by remember { mutableStateOf("Dokumen Pindai") }
+    var pendingPermanentPdfUri by remember { mutableStateOf<Uri?>(null) }
     var showBulkDeleteConfirm by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        val sharedPdf = IncomingShareStore.consumeAskVelaPdfUri()
+        if (sharedPdf != null) {
+            val fileName = FileUriHelper.getFileName(context, sharedPdf).ifBlank { "Dokumen_PDF.pdf" }
+            viewModel.inspectPdf(sharedPdf, fileName)
+        }
+    }
+
+    LaunchedEffect(scanPersistenceState) {
+        if (scanPersistenceState is ScanPersistenceState.Saved) {
+            val bundle = (scanPersistenceState as ScanPersistenceState.Saved).bundle
+            scanViewModel.consumeScanState()
+            if (bundle.cachedPageUris.isNotEmpty()) {
+                pendingImageTitle = bundle.fileName.removeSuffix(".pdf")
+                pendingPermanentPdfUri = bundle.permanentPdfUri
+                pendingImageUris = bundle.cachedPageUris
+            } else {
+                viewModel.inspectPdf(bundle.permanentPdfUri, bundle.fileName)
+            }
+        }
+    }
 
     LaunchedEffect(taskState) {
         when (taskState) {
@@ -155,14 +184,13 @@ fun AskVelaScreen(
         if (result.resultCode == Activity.RESULT_OK) {
             val scanResult = GmsDocumentScanningResult.fromActivityResultIntent(result.data)
             val pageUris = scanResult?.pages?.mapNotNull { it.imageUri }.orEmpty()
-            if (pageUris.isNotEmpty()) {
-                pendingImageTitle = "Pindai_Kamera_${pageUris.size}_Halaman"
-                pendingImageUris = pageUris
-            } else {
-                val scannedPdfUri = scanResult?.pdf?.uri
-                if (scannedPdfUri != null) {
-                    viewModel.inspectPdf(scannedPdfUri, "Hasil_Pindai.pdf")
-                }
+            val scannedPdfUri = scanResult?.pdf?.uri
+            if (scannedPdfUri != null || pageUris.isNotEmpty()) {
+                scanViewModel.persistScanResult(
+                    scannedPdfUri = scannedPdfUri,
+                    scannedPageUris = pageUris,
+                    prefix = "Scan"
+                )
             }
         }
     }
@@ -623,18 +651,22 @@ fun AskVelaScreen(
                         onOpen = { viewModel.loadSavedAnalysis(itemEntity.id) },
                         onOpenArchivedFile = {
                             viewModel.checkAndOpenArchivedDocument(itemEntity) { validUri ->
-                                runCatching {
-                                    val openIntent = Intent(Intent.ACTION_VIEW).apply {
-                                        setDataAndType(validUri, "application/pdf")
-                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                if (onOpenPdfViewer != null) {
+                                    onOpenPdfViewer(validUri.toString())
+                                } else {
+                                    runCatching {
+                                        val openIntent = Intent(Intent.ACTION_VIEW).apply {
+                                            setDataAndType(validUri, "application/pdf")
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        }
+                                        context.startActivity(openIntent)
+                                    }.onFailure {
+                                        Toast.makeText(
+                                            context,
+                                            "Tidak ada aplikasi penampil PDF untuk membuka berkas.",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
                                     }
-                                    context.startActivity(openIntent)
-                                }.onFailure {
-                                    Toast.makeText(
-                                        context,
-                                        "Tidak ada aplikasi penampil PDF untuk membuka berkas.",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
                                 }
                             }
                         },
@@ -721,9 +753,33 @@ fun AskVelaScreen(
         )
     }
 
+    if (scanPersistenceState is ScanPersistenceState.Saving) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Menyimpan Hasil Pindai...", fontWeight = FontWeight.Bold) },
+            text = { Text("Menyalin berkas hasil pindai secara permanen ke Documents/VelaPDF dan Riwayat...") },
+            confirmButton = {}
+        )
+    } else if (scanPersistenceState is ScanPersistenceState.Error) {
+        val errMsg = (scanPersistenceState as ScanPersistenceState.Error).message
+        AlertDialog(
+            onDismissRequest = { scanViewModel.consumeScanState() },
+            title = { Text("Gagal Menyimpan Pindaian", fontWeight = FontWeight.Bold) },
+            text = { Text(errMsg) },
+            confirmButton = {
+                TextButton(onClick = { scanViewModel.consumeScanState() }) {
+                    Text("Tutup")
+                }
+            }
+        )
+    }
+
     if (pendingImageUris.isNotEmpty()) {
         AlertDialog(
-            onDismissRequest = { pendingImageUris = emptyList() },
+            onDismissRequest = {
+                pendingImageUris = emptyList()
+                pendingPermanentPdfUri = null
+            },
             title = {
                 Text(
                     text = "${pendingImageUris.size} Halaman Siap Dianalisis",
@@ -740,8 +796,15 @@ fun AskVelaScreen(
                     onClick = {
                         val uris = pendingImageUris
                         val title = pendingImageTitle
+                        val pdfSource = pendingPermanentPdfUri
                         pendingImageUris = emptyList()
-                        viewModel.analyzeImages(uris, title, previewOcrBeforeSummary = false)
+                        pendingPermanentPdfUri = null
+                        viewModel.analyzeImages(
+                            imageUris = uris,
+                            documentTitle = title,
+                            previewOcrBeforeSummary = false,
+                            sourcePdfUri = pdfSource
+                        )
                     }
                 ) {
                     Text("Ringkasan Langsung")
@@ -752,8 +815,15 @@ fun AskVelaScreen(
                     onClick = {
                         val uris = pendingImageUris
                         val title = pendingImageTitle
+                        val pdfSource = pendingPermanentPdfUri
                         pendingImageUris = emptyList()
-                        viewModel.analyzeImages(uris, title, previewOcrBeforeSummary = true)
+                        pendingPermanentPdfUri = null
+                        viewModel.analyzeImages(
+                            imageUris = uris,
+                            documentTitle = title,
+                            previewOcrBeforeSummary = true,
+                            sourcePdfUri = pdfSource
+                        )
                     }
                 ) {
                     Text("Edit Teks OCR")
