@@ -46,6 +46,9 @@ class EditImageViewModel @Inject constructor(
     private val _saveState = MutableStateFlow<EditSaveState>(EditSaveState.Idle)
     val saveState: StateFlow<EditSaveState> = _saveState.asStateFlow()
 
+    private val _isProcessingEdit = MutableStateFlow(false)
+    val isProcessingEdit: StateFlow<Boolean> = _isProcessingEdit.asStateFlow()
+
     fun initialize(uri: Uri) {
         if (_originalUri.value == null) {
             _originalUri.value = uri
@@ -64,6 +67,45 @@ class EditImageViewModel @Inject constructor(
             }
             _currentUri.value = safeCached ?: tempScannerUri
         }
+    }
+
+    fun applyCropAndRotate(
+        context: Context,
+        leftFrac: Float,
+        topFrac: Float,
+        rightFrac: Float,
+        bottomFrac: Float,
+        rotationDegrees: Int,
+        onComplete: (Boolean) -> Unit = {}
+    ) {
+        val target = _currentUri.value ?: return
+        if (_isProcessingEdit.value) return
+        viewModelScope.launch {
+            _isProcessingEdit.value = true
+            try {
+                val updated = BitmapProcessor.cropAndRotateBitmap(
+                    context = context,
+                    uri = target,
+                    leftFrac = leftFrac,
+                    topFrac = topFrac,
+                    rightFrac = rightFrac,
+                    bottomFrac = bottomFrac,
+                    rotationDegrees = rotationDegrees
+                )
+                if (updated != null) {
+                    _currentUri.value = updated
+                    onComplete(true)
+                } else {
+                    onComplete(false)
+                }
+            } finally {
+                _isProcessingEdit.value = false
+            }
+        }
+    }
+
+    fun resetToOriginal() {
+        _originalUri.value?.let { _currentUri.value = it }
     }
 
     fun setFormat(format: EditOutputFormat) {

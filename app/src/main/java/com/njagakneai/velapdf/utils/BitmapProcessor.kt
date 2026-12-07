@@ -53,6 +53,104 @@ object BitmapProcessor {
         return@withContext null
     }
 
+    internal fun computeSafeCropRect(
+        width: Int,
+        height: Int,
+        leftFrac: Float,
+        topFrac: Float,
+        rightFrac: Float,
+        bottomFrac: Float
+    ): IntArray {
+        val safeW = width.coerceAtLeast(1)
+        val safeH = height.coerceAtLeast(1)
+        val l = leftFrac.coerceIn(0f, 0.95f)
+        val t = topFrac.coerceIn(0f, 0.95f)
+        val r = rightFrac.coerceIn(l + 0.05f, 1f)
+        val b = bottomFrac.coerceIn(t + 0.05f, 1f)
+
+        val x = kotlin.math.round(l * safeW).toInt().coerceIn(0, safeW - 1)
+        val y = kotlin.math.round(t * safeH).toInt().coerceIn(0, safeH - 1)
+        val cropW = kotlin.math.round((r - l) * safeW).toInt().coerceIn(1, safeW - x)
+        val cropH = kotlin.math.round((b - t) * safeH).toInt().coerceIn(1, safeH - y)
+        return intArrayOf(x, y, cropW, cropH)
+    }
+
+    suspend fun cropAndRotateBitmap(
+        context: Context,
+        uri: Uri,
+        leftFrac: Float,
+        topFrac: Float,
+        rightFrac: Float,
+        bottomFrac: Float,
+        rotationDegrees: Int = 0
+    ): Uri? = withContext(Dispatchers.IO) {
+        var sourceBitmap: Bitmap? = null
+        var rotatedBitmap: Bitmap? = null
+        var croppedBitmap: Bitmap? = null
+        try {
+            sourceBitmap = FileUriHelper.openInputStreamSafe(context, uri)?.use { stream ->
+                BitmapFactory.decodeStream(stream)
+            } ?: return@withContext null
+
+            val normDeg = ((rotationDegrees % 360) + 360) % 360
+            val workingBitmap = if (normDeg != 0) {
+                val matrix = Matrix().apply { postRotate(normDeg.toFloat()) }
+                rotatedBitmap = Bitmap.createBitmap(
+                    sourceBitmap,
+                    0,
+                    0,
+                    sourceBitmap.width,
+                    sourceBitmap.height,
+                    matrix,
+                    true
+                )
+                rotatedBitmap
+            } else {
+                sourceBitmap
+            }
+
+            val rect = computeSafeCropRect(
+                width = workingBitmap.width,
+                height = workingBitmap.height,
+                leftFrac = leftFrac,
+                topFrac = topFrac,
+                rightFrac = rightFrac,
+                bottomFrac = bottomFrac
+            )
+            croppedBitmap = Bitmap.createBitmap(
+                workingBitmap,
+                rect[0],
+                rect[1],
+                rect[2],
+                rect[3]
+            )
+
+            val outDir = File(context.cacheDir, "images").apply { mkdirs() }
+            val outFile = File(outDir, "cropped_${UUID.randomUUID()}.jpg")
+            FileOutputStream(outFile).use { out ->
+                croppedBitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
+            }
+            androidx.core.content.FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.provider",
+                outFile
+            )
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        } finally {
+            if (croppedBitmap != null && croppedBitmap !== rotatedBitmap && croppedBitmap !== sourceBitmap && !croppedBitmap.isRecycled) {
+                croppedBitmap.recycle()
+            }
+            if (rotatedBitmap != null && rotatedBitmap !== sourceBitmap && !rotatedBitmap.isRecycled) {
+                rotatedBitmap.recycle()
+            }
+            if (sourceBitmap != null && !sourceBitmap.isRecycled) {
+                sourceBitmap.recycle()
+            }
+        }
+    }
+
     suspend fun compressBitmap(bitmap: Bitmap, quality: Int = 80): ByteArray = withContext(Dispatchers.IO) {
         val stream = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)

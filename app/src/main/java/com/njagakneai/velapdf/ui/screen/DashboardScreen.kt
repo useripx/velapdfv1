@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.njagakneai.velapdf.R
+import com.njagakneai.velapdf.ui.components.RenameFileDialog
 import com.njagakneai.velapdf.ui.components.StoragePermissionDialog
 import com.njagakneai.velapdf.ui.components.WhatsNewDialog
 import com.njagakneai.velapdf.ui.viewmodel.SettingsViewModel
@@ -93,7 +94,17 @@ fun DashboardScreen(
     var showPermissionDialog by remember { mutableStateOf(!PermissionHelper.hasStoragePermission(context)) }
     var showDevelopmentDialog by remember { mutableStateOf(false) }
     val scanPersistenceState by scanViewModel.scanState.collectAsState()
+    val isScanRenaming by scanViewModel.isRenaming.collectAsState()
+    val scanRenameFeedback by scanViewModel.renameFeedback.collectAsState()
+    var showScanRenameDialog by remember { mutableStateOf(false) }
     val analysisTaskState by analysisViewModel.taskState.collectAsState()
+
+    LaunchedEffect(scanRenameFeedback) {
+        scanRenameFeedback?.let { msg ->
+            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+            scanViewModel.consumeRenameFeedback()
+        }
+    }
     val lastSeenVersionCode by settingsViewModel.lastSeenVersionCode.collectAsState()
     val shouldShowWhatsNew = !showPermissionDialog && settingsViewModel.shouldShowWhatsNew(lastSeenVersionCode)
 
@@ -260,10 +271,18 @@ fun DashboardScreen(
                     )
                 },
                 text = {
-                    Text(
-                        "Berkas \"${bundle.fileName}\" sudah tersimpan permanen di ${bundle.relativePath} " +
-                            "dan otomatis masuk ke daftar Riwayat. Pilih tindakan selanjutnya:"
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "Berkas \"${bundle.fileName}\" sudah tersimpan permanen di ${bundle.relativePath} " +
+                                "dan otomatis masuk ke daftar Riwayat. Pilih tindakan selanjutnya:"
+                        )
+                        OutlinedButton(
+                            onClick = { showScanRenameDialog = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Ubah Nama File")
+                        }
+                    }
                 },
                 confirmButton = {
                     Button(
@@ -330,6 +349,19 @@ fun DashboardScreen(
                     }
                 }
             )
+            if (showScanRenameDialog) {
+                RenameFileDialog(
+                    currentFileName = bundle.fileName,
+                    title = "Ubah Nama Hasil Pindai",
+                    isProcessing = isScanRenaming,
+                    onDismiss = { showScanRenameDialog = false },
+                    onConfirm = { newName ->
+                        scanViewModel.renameSavedScan(newName) {
+                            showScanRenameDialog = false
+                        }
+                    }
+                )
+            }
         }
 
         ScanPersistenceState.Idle -> Unit

@@ -98,3 +98,10 @@
 ## Update Status Tahap 09 (`v2.0.0` — 07/12/2026)
 - **Status Proyek:** Rilis mayor **`v2.0.0` (`versionCode = 12`)** SELESAI — Perbaikan Kritis Persistensi ML Kit Document Scanner, Android Share Target, Urutan Navigasi Tengah `Scan`, Perbaikan Insets Bottom Bar, & *Quote of the Day*.
 - **Perubahan:** (1) `ScannedDocumentRepository` + `DocumentScanViewModel` + `FileUriHelper.persistUriToScopedStorage` untuk menyalin URI sementara ML Kit secara permanen ke `Documents/VelaPDF/` pada `Dispatchers.IO` dan langsung mencatatnya ke `HistoryDao`, (2) `HistoryScreen` + `HistoryViewModel` dengan validasi *Broken URI*, buka langsung di `PdfViewerEditorScreen`, serta chip aksi cepat (`ASK Vela`, `Merge PDF`, `PDF to Image`), (3) `navigationBarsPadding().imePadding()` pada `bottomBar` `OcrPreviewScreen` & `PdfViewerEditorScreen` + perbaikan authority `FileProvider` di `PdfPageBuilder.kt`, (4) Urutan tab bawah `Beranda` → `Cari` → `Scan` (tengah) → `ASK Vela` → `Settings`, (5) Android Share Target untuk gambar & PDF + *Quote of the Day* Calvin Butler pada pop-up *What's New* `v2.0.0`.
+
+
+---
+
+## Update Status Tahap 10 (`v2.1.0` — 07/12/2026)
+- **Status Proyek:** Fitur **Rename File** & **Crop/Rotasi Interaktif** SELESAI & dirilis ke **`v2.1.0` (`versionCode = 13`)**.
+- **Perubahan:** (1) `FileUriHelper.validateAndNormalizeRename` & `renameDocumentInScopedStorage`, `HistoryDao.updateHistoryNameAndPath`, `ScannedDocumentRepository.renameHistoryDocument`, `RenameFileDialog`, integrasi pada `HistoryScreen` & dialog pasca-scan `DashboardScreen`, (2) `BitmapProcessor.cropAndRotateBitmap`, `EditImageViewModel.applyCropAndRotate`, `InteractiveCropOverlay` + `Putar 90°` + upgrade `SCANNER_MODE_FULL` pada `EditImageScreen`, serta sinkronisasi `rotationDegrees = 0f` pada `ImageToPdfScreen`.

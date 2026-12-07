@@ -31,6 +31,12 @@ class DocumentScanViewModel @Inject constructor(
     private val _scanState = MutableStateFlow<ScanPersistenceState>(ScanPersistenceState.Idle)
     val scanState: StateFlow<ScanPersistenceState> = _scanState.asStateFlow()
 
+    private val _isRenaming = MutableStateFlow(false)
+    val isRenaming: StateFlow<Boolean> = _isRenaming.asStateFlow()
+
+    private val _renameFeedback = MutableStateFlow<String?>(null)
+    val renameFeedback: StateFlow<String?> = _renameFeedback.asStateFlow()
+
     fun persistScanResult(
         scannedPdfUri: Uri?,
         scannedPageUris: List<Uri>,
@@ -53,6 +59,42 @@ class DocumentScanViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    fun renameSavedScan(newRawName: String, onRenamed: () -> Unit = {}) {
+        val current = _scanState.value as? ScanPersistenceState.Saved ?: return
+        if (_isRenaming.value) return
+        val bundle = current.bundle
+        viewModelScope.launch {
+            _isRenaming.value = true
+            try {
+                scannedDocumentRepository.renameHistoryDocument(
+                    historyId = bundle.historyId,
+                    currentUriString = bundle.permanentPdfUri.toString(),
+                    currentFileName = bundle.fileName,
+                    newRawName = newRawName
+                ).onSuccess { renamed ->
+                    _scanState.value = ScanPersistenceState.Saved(
+                        bundle.copy(
+                            permanentPdfUri = renamed.uri,
+                            fileName = renamed.fileName,
+                            fileSize = renamed.fileSize,
+                            relativePath = renamed.relativePath
+                        )
+                    )
+                    _renameFeedback.value = "Nama file diubah menjadi ${renamed.fileName}"
+                    onRenamed()
+                }.onFailure { err ->
+                    _renameFeedback.value = err.message ?: "Gagal mengubah nama file hasil pindai."
+                }
+            } finally {
+                _isRenaming.value = false
+            }
+        }
+    }
+
+    fun consumeRenameFeedback() {
+        _renameFeedback.value = null
     }
 
     fun consumeScanState() {

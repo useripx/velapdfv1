@@ -58,6 +58,114 @@ object FileUriHelper {
         }
     }
 
+    /**
+     * Validasi & normalisasi nama file baru untuk fitur Rename:
+     * - Tidak boleh kosong/spasi saja atau hanya karakter tidak valid.
+     * - Otomatis menjaga ekstensi asli (default `.pdf` jika berkas PDF).
+     */
+    fun validateAndNormalizeRename(
+        rawInput: String,
+        existingFileName: String
+    ): Result<String> {
+        val trimmed = rawInput.trim()
+        if (trimmed.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Nama file tidak boleh kosong."))
+        }
+        val existingExt = existingFileName.substringAfterLast('.', "")
+            .lowercase()
+            .replace(Regex("[^a-z0-9]"), "")
+            .ifBlank { "pdf" }
+
+        val withoutDupExt = if (trimmed.endsWith(".$existingExt", ignoreCase = true)) {
+            trimmed.dropLast(existingExt.length + 1)
+        } else {
+            trimmed
+        }
+        val cleanStem = withoutDupExt
+            .replace(Regex("[^\\p{L}\\p{N}_\\- ]"), "_")
+            .replace(Regex("\\s+"), "_")
+            .replace(Regex("_+"), "_")
+            .trim('_', '.', '-')
+
+        if (cleanStem.isBlank()) {
+            return Result.failure(IllegalArgumentException("Nama file harus mengandung huruf atau angka yang valid."))
+        }
+        return Result.success("$cleanStem.$existingExt")
+    }
+
+    /**
+     * Mengubah nama berkas asli pada Scoped Storage (MediaStore API 29+ / Documents/VelaPDF API 26-28)
+     * dan mengembalikan URI baru yang terjamin masih dapat dibaca (bebas Broken URI).
+     */
+    fun renameDocumentInScopedStorage(
+        context: Context,
+        currentUri: Uri,
+        newDisplayName: String,
+        mimeTypeHint: String? = null
+    ): PersistedDocumentResult? {
+        val mime = mimeTypeHint ?: when {
+            newDisplayName.endsWith(".pdf", ignoreCase = true) -> "application/pdf"
+            newDisplayName.endsWith(".png", ignoreCase = true) -> "image/png"
+            newDisplayName.endsWith(".webp", ignoreCase = true) -> "image/webp"
+            newDisplayName.endsWith(".jpg", ignoreCase = true) || newDisplayName.endsWith(".jpeg", ignoreCase = true) -> "image/jpeg"
+            newDisplayName.endsWith(".zip", ignoreCase = true) -> "application/zip"
+            else -> "application/pdf"
+        }
+
+        // 1. Coba rename in-place pada MediaStore (API 29+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            currentUri.scheme == "content" &&
+            currentUri.authority == MediaStore.AUTHORITY
+        ) {
+            val resolver = context.contentResolver
+            val uniqueName = resolveUniqueMediaStoreName(
+                context = context,
+                relativeFolder = "${Environment.DIRECTORY_DOCUMENTS}/VelaPDF",
+                desiredName = newDisplayName
+            )
+            val updated = runCatching {
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, uniqueName)
+                }
+                resolver.update(currentUri, values, null, null) > 0
+            }.getOrDefault(false)
+
+            if (updated && isUriReadable(context, currentUri)) {
+                val size = getFileSize(context, currentUri)
+                return PersistedDocumentResult(
+                    uri = currentUri,
+                    fileName = uniqueName,
+                    fileSize = size,
+                    relativePath = "${Environment.DIRECTORY_DOCUMENTS}/VelaPDF/$uniqueName"
+                )
+            }
+        }
+
+        // 2. Fallback aman: salin ke Scoped Storage dengan nama baru, lalu hapus berkas lama bila milik aplikasi
+        val persisted = persistUriToScopedStorage(
+            context = context,
+            sourceUri = currentUri,
+            desiredFileName = newDisplayName,
+            mimeType = mime
+        ) ?: return null
+
+        if (!isUriReadable(context, persisted.uri)) {
+            return null
+        }
+
+        // Hapus file lama hanya jika URI berbeda dan berhasil disalin
+        if (persisted.uri != currentUri) {
+            runCatching {
+                when (currentUri.scheme?.lowercase()) {
+                    "content" -> context.contentResolver.delete(currentUri, null, null)
+                    "file" -> currentUri.path?.let { File(it).delete() }
+                }
+            }
+        }
+
+        return persisted
+    }
+
     fun getFileName(context: Context, uri: Uri): String {
         var result: String? = null
         if (uri.scheme == "content") {
