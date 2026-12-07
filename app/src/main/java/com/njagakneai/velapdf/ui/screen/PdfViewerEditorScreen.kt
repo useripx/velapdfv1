@@ -72,6 +72,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.njagakneai.velapdf.ui.components.VelaBackButton
 import com.njagakneai.velapdf.ui.viewmodel.PdfViewerEditorViewModel
 import com.njagakneai.velapdf.utils.FileShareHelper
 import com.njagakneai.velapdf.utils.FileUriHelper
@@ -137,12 +138,10 @@ fun PdfViewerEditorScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Kembali"
-                        )
-                    }
+                    VelaBackButton(
+                        onClick = onNavigateBack,
+                        enabled = !isSaving
+                    )
                 },
                 actions = {
                     if (!isEditMode) {
@@ -321,8 +320,10 @@ fun PdfViewerEditorScreen(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
-                            horizontal = if (isZoomed && !isEditMode) 4.dp else 16.dp,
-                            vertical = 12.dp
+                            start = if (isZoomed && !isEditMode) 4.dp else 16.dp,
+                            end = if (isZoomed && !isEditMode) 4.dp else 16.dp,
+                            top = 12.dp,
+                            bottom = 24.dp
                         ),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -63,6 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.njagakneai.velapdf.domain.model.DocumentSummary
+import com.njagakneai.velapdf.ui.components.VelaBackButton
 import com.njagakneai.velapdf.ui.viewmodel.DocumentAnalysisViewModel
 import com.njagakneai.velapdf.ui.viewmodel.PdfExportState
 import com.njagakneai.velapdf.utils.FileShareHelper
@@ -114,9 +116,7 @@ fun DocumentSummaryScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
-                    }
+                    VelaBackButton(onClick = onNavigateBack)
                 }
             )
         }
@@ -150,8 +150,9 @@ fun DocumentSummaryScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(16.dp),
+                .padding(paddingValues)
+                .navigationBarsPadding(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // 1. Metadata & Klasifikasi Dokumen

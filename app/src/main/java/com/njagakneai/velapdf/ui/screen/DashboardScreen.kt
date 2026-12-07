@@ -271,81 +271,99 @@ fun DashboardScreen(
                     )
                 },
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            "Berkas \"${bundle.fileName}\" sudah tersimpan permanen di ${bundle.relativePath} " +
-                                "dan otomatis masuk ke daftar Riwayat. Pilih tindakan selanjutnya:"
-                        )
-                        OutlinedButton(
-                            onClick = { showScanRenameDialog = true },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Ubah Nama File")
-                        }
-                    }
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            scanViewModel.consumeScanState()
-                            if (bundle.cachedPageUris.isNotEmpty()) {
-                                analysisViewModel.analyzeImages(
-                                    imageUris = bundle.cachedPageUris,
-                                    documentTitle = bundle.fileName.removeSuffix(".pdf"),
-                                    previewOcrBeforeSummary = false,
-                                    sourcePdfUri = bundle.permanentPdfUri
-                                )
-                            } else {
-                                analysisViewModel.analyzePdf(
-                                    pdfUri = bundle.permanentPdfUri,
-                                    fileName = bundle.fileName,
-                                    previewOcrBeforeSummary = false
-                                )
-                            }
-                        }
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text("Ringkasan AI (Offline)")
-                    }
-                },
-                dismissButton = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(
+                        Text(
+                            text = "Berkas \"${bundle.fileName}\" sudah tersimpan permanen di ${bundle.relativePath} " +
+                                "dan otomatis masuk ke daftar Riwayat.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Button(
                             onClick = {
                                 scanViewModel.consumeScanState()
                                 if (bundle.cachedPageUris.isNotEmpty()) {
                                     analysisViewModel.analyzeImages(
                                         imageUris = bundle.cachedPageUris,
                                         documentTitle = bundle.fileName.removeSuffix(".pdf"),
-                                        previewOcrBeforeSummary = true,
+                                        previewOcrBeforeSummary = false,
                                         sourcePdfUri = bundle.permanentPdfUri
                                     )
                                 } else {
                                     analysisViewModel.analyzePdf(
                                         pdfUri = bundle.permanentPdfUri,
                                         fileName = bundle.fileName,
-                                        previewOcrBeforeSummary = true
+                                        previewOcrBeforeSummary = false
                                     )
                                 }
-                            }
+                            },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Edit OCR")
+                            Text("Ringkasan AI (Offline)", maxLines = 1)
                         }
-                        TextButton(
-                            onClick = {
-                                scanViewModel.consumeScanState()
-                                onNavigateToPdfViewer(bundle.permanentPdfUri, true)
-                            }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Edit PDF")
-                        }
-                        TextButton(
-                            onClick = {
-                                scanViewModel.consumeScanState()
-                                onNavigateToPdfViewer(bundle.permanentPdfUri, false)
+                            FilledTonalButton(
+                                onClick = {
+                                    scanViewModel.consumeScanState()
+                                    onNavigateToPdfViewer(bundle.permanentPdfUri, false)
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Buka PDF", maxLines = 1)
                             }
-                        ) {
-                            Text("Buka PDF")
+                            FilledTonalButton(
+                                onClick = {
+                                    scanViewModel.consumeScanState()
+                                    onNavigateToPdfViewer(bundle.permanentPdfUri, true)
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Edit PDF", maxLines = 1)
+                            }
                         }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    scanViewModel.consumeScanState()
+                                    if (bundle.cachedPageUris.isNotEmpty()) {
+                                        analysisViewModel.analyzeImages(
+                                            imageUris = bundle.cachedPageUris,
+                                            documentTitle = bundle.fileName.removeSuffix(".pdf"),
+                                            previewOcrBeforeSummary = true,
+                                            sourcePdfUri = bundle.permanentPdfUri
+                                        )
+                                    } else {
+                                        analysisViewModel.analyzePdf(
+                                            pdfUri = bundle.permanentPdfUri,
+                                            fileName = bundle.fileName,
+                                            previewOcrBeforeSummary = true
+                                        )
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Edit OCR", maxLines = 1)
+                            }
+                            OutlinedButton(
+                                onClick = { showScanRenameDialog = true },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Ubah Nama", maxLines = 1)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = { scanViewModel.consumeScanState() }) {
+                        Text("Selesai")
                     }
                 }
             )

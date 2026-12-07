@@ -39,6 +39,7 @@ import com.njagakneai.velapdf.data.model.ImageFormat
 import com.njagakneai.velapdf.data.repository.PdfGenerationState
 import com.njagakneai.velapdf.ui.components.NotificationData
 import com.njagakneai.velapdf.ui.components.NotificationToast
+import com.njagakneai.velapdf.ui.components.VelaBackButton
 import com.njagakneai.velapdf.ui.components.NotificationType
 import com.njagakneai.velapdf.ui.viewmodel.PdfToImageViewModel
 import com.njagakneai.velapdf.utils.FileUriHelper
@@ -164,22 +165,26 @@ fun PdfToImageScreen(
             topBar = {
                 TopAppBar(
                     title = {
-                        Text(
-                            text = "VelaPDF",
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onNavigateBack, enabled = !isConverting) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
-                                tint = MaterialTheme.colorScheme.primary
+                        Column {
+                            Text(
+                                text = "PDF to Image",
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                            Text(
+                                text = "Ekstrak halaman PDF menjadi gambar",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    },
+                    navigationIcon = {
+                        VelaBackButton(
+                            onClick = onNavigateBack,
+                            enabled = !isConverting,
+                            contentDescription = "Kembali"
+                        )
                     },
                     actions = {
                         IconButton(onClick = onNavigateToHistory) {
